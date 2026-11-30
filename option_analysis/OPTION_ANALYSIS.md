@@ -1,34 +1,36 @@
 # ベンザイテンシステム オプション分析（参考・判定には使いません）
 
-取得 日本時間 2026-11-28 19:49（米国 11/28 05:49）・銘柄 SMH SOXX SOXL SOXS QQQ TQQQ SQQQ
+取得 日本時間 2026-11-30 18:22（米国 11/30 04:22）・銘柄 SMH SOXX SOXL SOXS QQQ TQQQ SQQQ
 
 ## 結論の一覧
 
 <table>
 <thead><tr><th nowrap>銘柄</th><th nowrap>建玉の偏り</th><th nowrap>σ（前日比）</th></tr></thead>
 <tbody>
-<tr><td nowrap>SMH<br>440.06</td><td nowrap>いつも並み</td><td nowrap>コール 0.4σ<br>前日 動きなし</td></tr>
-<tr><td nowrap>SOXX<br>134.07</td><td nowrap>ほぼ半々</td><td nowrap>記録待ち</td></tr>
-<tr><td nowrap>SOXL<br>36.57</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
-<tr><td nowrap>SOXS<br>52.94</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
-<tr><td nowrap>QQQ<br>650.99</td><td nowrap>いつも並み</td><td nowrap>コール 0.7σ<br>前日→プット0.1σ</td></tr>
-<tr><td nowrap>TQQQ<br>48.85</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
-<tr><td nowrap>SQQQ<br>45.76</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
+<tr><td nowrap>SMH＊<br>440.06</td><td nowrap>いつも並み</td><td nowrap>コール 0.4σ<br>前日 動きなし</td></tr>
+<tr><td nowrap>SOXX＊<br>134.07</td><td nowrap>ほぼ半々</td><td nowrap>記録待ち</td></tr>
+<tr><td nowrap>SOXL＊<br>36.57</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
+<tr><td nowrap>SOXS＊<br>52.94</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
+<tr><td nowrap>QQQ＊<br>650.99</td><td nowrap>いつも並み</td><td nowrap>コール 0.7σ<br>前日→プット0.1σ</td></tr>
+<tr><td nowrap>TQQQ＊<br>48.85</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
+<tr><td nowrap>SQQQ＊<br>45.76</td><td nowrap>コールが多い</td><td nowrap>記録待ち</td></tr>
 </tbody>
 </table>
+
+＊ 今の板が崩れているため、同じ取引日の前回の有効な実行（日本時間 11/28 19:49）の結果。
 
 ## 道筋の要約（上と下の関門）
 
 <table>
 <thead><tr><th nowrap>銘柄・ガンマ</th><th nowrap>上の関門</th><th nowrap>下の関門</th></tr></thead>
 <tbody>
-<tr><td nowrap><b>SMH</b> 440.06<br>ガンマ マイナス<br>（ゼロ 466）</td><td nowrap>465◇→520▲→550▲</td><td nowrap>400▼→295▼(100%消)</td></tr>
-<tr><td nowrap><b>SOXX</b> 134.07<br>ガンマ マイナス<br>（ゼロ 159）</td><td nowrap>145▲→160▲</td><td nowrap>120▼→100▼</td></tr>
-<tr><td nowrap><b>SOXL</b> 36.57<br>ガンマ プラス</td><td nowrap>40▲</td><td nowrap>30▼→25▼</td></tr>
-<tr><td nowrap><b>SOXS</b> 52.94<br>ガンマ プラス</td><td nowrap>65▲(35%消)→78▲</td><td nowrap>40▼→30▼(40%消)</td></tr>
-<tr><td nowrap><b>QQQ</b> 650.99<br>ガンマ マイナス<br>（ゼロ 670）</td><td nowrap>670◇→680▲→715▲</td><td nowrap>600▼→550▼</td></tr>
-<tr><td nowrap><b>TQQQ</b> 48.85<br>ガンマ プラス<br>（ゼロ 43.6）</td><td nowrap>60▲→70▲</td><td nowrap>43.6◇→40▼</td></tr>
-<tr><td nowrap><b>SQQQ</b> 45.76<br>ガンマ プラス</td><td nowrap>55▲→65▲(58%消)</td><td nowrap>40▼(35%消)→36▼(97%消)</td></tr>
+<tr><td nowrap><b>SMH</b>＊ 440.06<br>ガンマ マイナス<br>（ゼロ 466）</td><td nowrap>465◇→520▲→550▲</td><td nowrap>400▼→295▼(100%消)</td></tr>
+<tr><td nowrap><b>SOXX</b>＊ 134.07<br>ガンマ マイナス<br>（ゼロ 159）</td><td nowrap>145▲→160▲</td><td nowrap>120▼→100▼</td></tr>
+<tr><td nowrap><b>SOXL</b>＊ 36.57<br>ガンマ プラス</td><td nowrap>40▲</td><td nowrap>30▼→25▼</td></tr>
+<tr><td nowrap><b>SOXS</b>＊ 52.94<br>ガンマ プラス</td><td nowrap>65▲(35%消)→78▲</td><td nowrap>40▼→30▼(40%消)</td></tr>
+<tr><td nowrap><b>QQQ</b>＊ 650.99<br>ガンマ マイナス<br>（ゼロ 670）</td><td nowrap>670◇→680▲→715▲</td><td nowrap>600▼→550▼</td></tr>
+<tr><td nowrap><b>TQQQ</b>＊ 48.85<br>ガンマ プラス<br>（ゼロ 43.6）</td><td nowrap>60▲→70▲</td><td nowrap>43.6◇→40▼</td></tr>
+<tr><td nowrap><b>SQQQ</b>＊ 45.76<br>ガンマ プラス</td><td nowrap>55▲→65▲(58%消)</td><td nowrap>40▼(35%消)→36▼(97%消)</td></tr>
 </tbody>
 </table>
 
@@ -40,17 +42,17 @@
 <table>
 <thead><tr><th nowrap>銘柄・向き・強さ</th><th nowrap>主な賭け</th></tr></thead>
 <tbody>
-<tr><td nowrap><b>SMH</b> 原指数<br>ベア 🐻 中</td><td nowrap>12/18 397.5C売 $4.4M<br>12/11 445C売 $2.9M</td></tr>
-<tr><td nowrap><b>SOXX</b> 原指数<br>ベア 🐻 小</td><td nowrap>12/4 130C売 $3.9M<br>12/31 140C買 $1.6M</td></tr>
-<tr><td nowrap><b>SOXL</b> レバ3倍<br>ベア 🐻 小<br>→原指数 ベア 🐻</td><td nowrap>12/4 35C売 $3.2M<br>12/4 40C売 $2.3M</td></tr>
-<tr><td nowrap><b>SOXS</b> 逆レバ3倍<br>ブル 🐂 小<br>→原指数 ベア 🐻</td><td nowrap>12/4 60C売 $0.9M<br>12/4 60P売 $0.5M</td></tr>
-<tr><td nowrap><b>QQQ</b> 原指数<br>ブル 🐂 大</td><td nowrap>11/30 645C買 $17M<br>11/30 650C買 $17M</td></tr>
-<tr><td nowrap><b>TQQQ</b> レバ3倍<br>ベア 🐻 小<br>→原指数 ベア 🐻</td><td nowrap>12/4 48C売 $0.8M<br>1/15 50C買 $0.8M</td></tr>
-<tr><td nowrap><b>SQQQ</b> 逆レバ3倍<br>ブル 🐂 小<br>→原指数 ベア 🐻</td><td nowrap>12/31 42C買 $1.1M<br>1/15 68P売 $0.6M</td></tr>
+<tr><td nowrap><b>SMH＊</b> 原指数<br>ベア 🐻 中</td><td nowrap>12/18 397.5C売 $4.4M<br>12/11 445C売 $2.9M</td></tr>
+<tr><td nowrap><b>SOXX＊</b> 原指数<br>ベア 🐻 小</td><td nowrap>12/4 130C売 $3.9M<br>12/31 140C買 $1.6M</td></tr>
+<tr><td nowrap><b>SOXL＊</b> レバ3倍<br>ベア 🐻 小<br>→原指数 ベア 🐻</td><td nowrap>12/4 35C売 $3.2M<br>12/4 40C売 $2.3M</td></tr>
+<tr><td nowrap><b>SOXS＊</b> 逆レバ3倍<br>ブル 🐂 小<br>→原指数 ベア 🐻</td><td nowrap>12/4 60C売 $0.9M<br>12/4 60P売 $0.5M</td></tr>
+<tr><td nowrap><b>QQQ＊</b> 原指数<br>ブル 🐂 大</td><td nowrap>11/30 645C買 $17M<br>11/30 650C買 $17M</td></tr>
+<tr><td nowrap><b>TQQQ＊</b> レバ3倍<br>ベア 🐻 小<br>→原指数 ベア 🐻</td><td nowrap>12/4 48C売 $0.8M<br>1/15 50C買 $0.8M</td></tr>
+<tr><td nowrap><b>SQQQ＊</b> 逆レバ3倍<br>ブル 🐂 小<br>→原指数 ベア 🐻</td><td nowrap>12/31 42C買 $1.1M<br>1/15 68P売 $0.6M</td></tr>
 </tbody>
 </table>
 
-向きは、大口（その日の代金の多い上位10契約。深い ITM を除く）ごとに買い・売りを推定し、コール買い・プット売り＝ブル（上げ）、コール売り・プット買い＝ベア（下げ）としてデルタ換算で足した差。強さは、その差がその ETF の1日の売買代金の何% か（1% 未満 小・3% 未満 中・10% 未満 大・それ以上 特大。記録が20回たまったら、過去の記録の中の順位）。主な賭けは代金の多い順（買＝買い、売＝売り）。深い ITM は向きの合計に入れていません。
+向きは、大口（その日の代金の多い上位10契約。深い ITM を除く）ごとに買い・売りを推定し、コール買い・プット売り＝ブル（上げ）、コール売り・プット買い＝ベア（下げ）としてデルタ換算で足した差。強さは、その差がその ETF の1日の売買代金の何% か（1% 未満 小・3% 未満 中・10% 未満 大・それ以上 特大。記録が20回たまったら、過去の記録の中の順位）。主な賭けは代金の多い順（買＝買い、売＝売り）。深い ITM は向きの合計に入れていません。＊は、今の板が崩れているため、同じ取引日の前回の有効な実行の結果。
 
 ## レバ系 vs 原指数
 
@@ -143,6 +145,8 @@
 ## SMH　440.06
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
+
+> 今の板が崩れているため（気配のある契約が 3%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
 
 ### 結論
 
@@ -378,6 +382,8 @@
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
 
+> 今の板が崩れているため（気配のある契約が 4%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
+
 ### 結論
 
 <table>
@@ -601,6 +607,8 @@
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
 
+> 今の板が崩れているため（気配のある契約が 2%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
+
 ### 結論
 
 <table>
@@ -822,6 +830,8 @@
 ## SOXS　52.94
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
+
+> 今の板が崩れているため（気配のある契約が 0%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
 
 ### 結論
 
@@ -1054,6 +1064,8 @@
 ## QQQ　650.99
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
+
+> 今の板が崩れているため（気配のある契約が 4%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
 
 ### 結論
 
@@ -1288,6 +1300,8 @@
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
 
+> 今の板が崩れているため（気配のある契約が 0%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
+
 ### 結論
 
 <table>
@@ -1520,6 +1534,8 @@
 ## SQQQ　45.76
 
 米国 11/28 05:49（取引時間外）・直近の取引日 11/27・板 Yahoo
+
+> 今の板が崩れているため（気配のある契約が 3%（取引時間外の崩れた板の可能性））、**前回の有効な実行（日本時間 2026-11-28 19:49・板 Yahoo）の結果**を載せています。同じ取引日（11/27）の約定・建玉なので、内容は今と同じです。
 
 ### 結論
 
