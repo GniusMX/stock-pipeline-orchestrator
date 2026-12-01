@@ -24,9 +24,13 @@ on:
         default: "SMH SOXX SOXL SOXS QQQ TQQQ SQQQ"
 
 # このアクションどうしが同時に走らないように
+# ★2026-11（第269回 A02・B07）: queue: max で待ちを取り消さない。通常判定・場中判定とは別の組のまま（待たせない）。
+#   ①に保存するのは options_analysis/ だけ、④に保存するのは option_analysis/ だけで、通常判定が保存するファイルと重ならない。
+#   保存は ci/git_safe_push.sh（相手の更新が別のファイルなら積み直して保存。同じファイルなら上書きせず、取り直してやり直す）
 concurrency:
   group: option-analysis
   cancel-in-progress: false
+  queue: max
 
 jobs:
   analyze:
@@ -51,12 +55,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: orch/ci/requirements-pipeline.txt
 
       # --- 1. stock-data-ai を取得 ---
       - name: 1. stock-data-ai を取得
         run: |
-          git clone --depth 1 https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-data-ai.git repo1
-          pip install -r repo1/requirements.txt
+          bash orch/ci/timed.sh "clone ①" -- git clone -q --depth 1 --single-branch --no-tags https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-data-ai.git repo1
+          # ★第269回 A04: ①の requirements.txt を、④の版の固定（ci/requirements-pipeline.txt）の範囲で入れる
+          bash orch/ci/timed.sh "pip install" -- pip install -r repo1/requirements.txt -c orch/ci/requirements-pipeline.txt
 
       # --- 2. オプション分析（報告はこの実行の画面〈Summary〉にも出る） ---
       - name: 2. オプション分析を実行
@@ -65,29 +72,27 @@ jobs:
           SYMBOLS: ${{ github.event.inputs.symbols }}
         run: |
           cd repo1
-          python option_analysis.py
+          bash ../orch/ci/timed.sh "オプション分析" -- python option_analysis.py
 
       # --- 3. ① に保存（σ の記録を貯める） ---
       - name: 3. stock-data-ai に保存
+        env:
+          SYMBOLS: ${{ github.event.inputs.symbols }}
         run: |
           cd repo1
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add options_analysis
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
-          git commit -m "Update option analysis (from stock-pipeline-orchestrator)"
-          ok=0
-          for i in 1 2 3 4 5; do
-            git checkout -- .
-            if git pull --rebase -X theirs origin main && git push origin main; then ok=1; break; fi
-            echo "push失敗（他の更新と重なった）。${i}回目。待って再試行します"
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 8))
+          SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"; T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"
+          for attempt in 1 2; do
+            $T "① 保存（options_analysis/）" -- $SP . "Update option analysis (from stock-pipeline-orchestrator)" -- options_analysis && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            # 同じファイル（options_analysis/）が先に更新されていた: 最新を取り直して、分析をやり直す（前回の記録を上書きしない）
+            echo "options_analysis/ が先に更新されていました。最新を取り直して分析をやり直します"
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD && git clean -qfd
+            $T "オプション分析（やり直し）" -- python option_analysis.py || exit 1
           done
-          [ "$ok" = 1 ] || exit 1
+          [ $rc = 0 ] || exit 1
 
       # --- 4. ④ に保存（最新の報告） ---
       - name: 4. このリポジトリ（④）に保存
@@ -102,21 +107,12 @@ jobs:
           cd orch
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A option_analysis
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
-          git commit -m "Option analysis ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') JST)"
-          ok=0
-          for i in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
-            echo "push失敗。${i}回目。待って再試行します"
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 5))
-          done
-          [ "$ok" = 1 ] || exit 1
+          bash ci/git_safe_push.sh . "Option analysis ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') JST)" -- option_analysis
 
       - name: 5. 結論を実行ログにも表示
         run: |
           sed -n '1,45p' repo1/options_analysis/OPTION_ANALYSIS.md
+
+      - name: 所要時間の表
+        if: always()
+        run: bash orch/ci/summary.sh
