@@ -1,0 +1,80 @@
+name: History Slim（履歴の整理・手動のみ）
+
+# ★2026-12（第270回 B08）: ①②③の Git の履歴を整理して容量を減らす。手動（Run workflow）でだけ動く。定時には動かない。
+#   先に B04・B04b（保存の直前の整理）を入れて、増え方を止めてから使う（止めずに整理すると、すぐに元の大きさに戻る）。
+#   準備（ユーザー）: 非公開のリポジトリ <名前>-archive を作り、GHA_PAT にそのリポジトリの書き込みの権限を付ける。
+#                     本番の main に「force push を禁止」の保護があれば、この実行の間だけ外す。
+#   使い方: まず mode=dry-run（本番を変えない）→ 結果の表を見て → mode=execute（confirm にリポジトリの名前をもう一度）。
+#           元に戻すとき: mode=restore・restore_stamp に、実行の表に出た印（例 20261201T050000Z）。
+#   安全: アーカイブには消さず・上書きせずに保存する。本番の置き換えは --force-with-lease（写しの後に誰かが保存していたら何もしない）。
+#         通常判定・場中判定と同じ組（stock-pipeline）なので、それらと同時には動かない。
+#   ログ: このリポジトリは公開なので、ファイルの名前・コミットの文・データの中身は出さない（SHA・数・大きさだけ）。Artifacts も使わない。
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: '整理するリポジトリ'
+        type: choice
+        options: [stock-rule-parameters, stock-rule-engine, stock-data-ai]
+      mode:
+        description: 'dry-run（試し・本番を変えない）／ execute（本番を置き換える）／ restore（元に戻す）'
+        type: choice
+        options: [dry-run, execute, restore]
+        default: dry-run
+      keep_since:
+        description: 'この日（UTC、YYYY-MM-DD）以降のコミットを残す。空なら最新の1つだけ'
+        required: false
+        default: ''
+      delete_other_branches:
+        description: 'main 以外のブランチも消す（アーカイブには残る。消さないと容量は減らない）'
+        type: boolean
+        default: false
+      restore_stamp:
+        description: 'restore のとき: 戻す印（実行の表に出た日時の印）'
+        required: false
+        default: ''
+      confirm:
+        description: 'execute・restore のとき: リポジトリの名前をもう一度入力'
+        required: false
+        default: ''
+
+concurrency:
+  group: stock-pipeline
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  slim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: 0a. このリポジトリ（④の ci/）を取得
+        uses: actions/checkout@v4
+        with:
+          path: orch
+          fetch-depth: 1
+
+      - name: 0. 入力の確かめ
+        env:
+          REPO: ${{ github.event.inputs.repo }}
+          MODE: ${{ github.event.inputs.mode }}
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          if [ "$MODE" != dry-run ] && [ "$CONFIRM" != "$REPO" ]; then
+            echo "::error::$MODE のときは confirm にリポジトリの名前（$REPO）をもう一度入力してください"; exit 1
+          fi
+          echo "対象 $REPO・$MODE"
+
+      - name: 1-6. 写し・アーカイブ・要約・大きさ・（execute のとき）置き換え
+        env:
+          REPO: ${{ github.event.inputs.repo }}
+          MODE: ${{ github.event.inputs.mode }}
+          SINCE: ${{ github.event.inputs.keep_since }}
+          RSTAMP: ${{ github.event.inputs.restore_stamp }}
+          DEL_OTHERS: ${{ github.event.inputs.delete_other_branches }}
+          WORKDIR: ${{ runner.temp }}/slim_work
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          bash orch/ci/slim_history.sh "$MODE" "https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX" "$REPO" "$SINCE" "$RSTAMP"
