@@ -30,7 +30,7 @@ svg { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:
 </style>
 <rect class="bg" x="0" y="0" width="440" height="636"/>
 <text class="ti" x="12" y="20">SOXL オプションの配置（ガンマと建玉）</text>
-<text class="su" x="12" y="37">株価 45.98・ゼロガンマ 37.2（−19.1%）・建玉 板 12/1</text>
+<text class="su" x="12" y="37">株価 45.67・ゼロガンマ 37.2（−18.5%）・建玉 板 12/1</text>
 <rect class="bc" x="12" y="47" width="10" height="10" rx="2"/><text class="lb" x="26" y="56">コール（上）</text>
 <rect class="bp" x="104" y="47" width="10" height="10" rx="2"/><text class="lb" x="118" y="56">プット（下）</text>
 <line class="cv" x1="194" y1="52" x2="212" y2="52"/><text class="lb" x="217" y="56">株価ごとのガンマの合計</text>
@@ -43,108 +43,108 @@ svg { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:
 <line class="cv2" x1="172" y1="103" x2="190" y2="103"/><text class="lb" x="195" y="107">12/4 の満期の後のガンマの合計</text>
 <text class="pt" x="12" y="130">株価ごとのガンマの合計（その株価になったとき）</text>
 <text class="tk" x="424" y="130" text-anchor="end">百万ドル／1%</text>
-<rect class="zn" x="58.0" y="138" width="16.5" height="120"/>
-<rect class="zp" x="74.5" y="138" width="349.5" height="120"/>
-<line class="gr" x1="58" y1="254.9" x2="424" y2="254.9"/>
-<text class="tk" x="54" y="258.4" text-anchor="end">0</text>
-<line class="gr" x1="58" y1="215.1" x2="424" y2="215.1"/>
-<text class="tk" x="54" y="218.6" text-anchor="end">5.0</text>
-<line class="gr" x1="58" y1="175.2" x2="424" y2="175.2"/>
-<text class="tk" x="54" y="178.7" text-anchor="end">10</text>
-<line class="ax" x1="58" y1="254.9" x2="424" y2="254.9"/>
-<polyline class="cv" points="65.5,258.0 68.1,257.1 70.7,256.3 73.2,255.4 75.8,254.5 78.3,253.6 80.9,252.7 83.5,251.8 86.0,250.9 88.6,250.0 91.1,249.1 93.7,248.2 96.3,247.2 98.8,246.3 101.4,245.4 103.9,244.4 106.5,243.5 109.1,242.6 111.6,241.6 114.2,240.7 116.7,239.7 119.3,238.8 121.9,237.8 124.4,236.8 127.0,235.9 129.5,234.9 132.1,233.9 134.7,233.0 137.2,232.0 139.8,231.0 142.3,230.0 144.9,229.0 147.5,228.1 150.0,227.1 152.6,226.1 155.2,225.1 157.7,224.1 160.3,223.1 162.8,222.2 165.4,221.2 168.0,220.2 170.5,219.2 173.1,218.2 175.6,217.2 178.2,216.2 180.8,215.3 183.3,214.3 185.9,213.3 188.4,212.3 191.0,211.3 193.6,210.3 196.1,209.4 198.7,208.4 201.2,207.4 203.8,206.4 206.4,205.4 208.9,204.5 211.5,203.5 214.0,202.5 216.6,201.6 219.2,200.6 221.7,199.7 224.3,198.7 226.8,197.7 229.4,196.8 232.0,195.8 234.5,194.9 237.1,194.0 239.6,193.0 242.2,192.1 244.8,191.2 247.3,190.2 249.9,189.3 252.4,188.4 255.0,187.5 257.6,186.6 260.1,185.7 262.7,184.8 265.3,183.9 267.8,183.0 270.4,182.1 272.9,181.2 275.5,180.3 278.1,179.4 280.6,178.6 283.2,177.7 285.7,176.8 288.3,176.0 290.9,175.1 293.4,174.3 296.0,173.4 298.5,172.6 301.1,171.8 303.7,170.9 306.2,170.1 308.8,169.3 311.3,168.5 313.9,167.7 316.5,166.9 319.0,166.1 321.6,165.3 324.1,164.5 326.7,163.8 329.3,163.0 331.8,162.2 334.4,161.5 336.9,160.7 339.5,159.9 342.1,159.2 344.6,158.5 347.2,157.7 349.7,157.0 352.3,156.3 354.9,155.5 357.4,154.8 360.0,154.1 362.5,153.4 365.1,152.7 367.7,152.0 370.2,151.3 372.8,150.7 375.4,150.0 377.9,149.3 380.5,148.6 383.0,148.0 385.6,147.3 388.2,146.7 390.7,146.0 393.3,145.4 395.8,144.7 398.4,144.1 401.0,143.5 403.5,142.8 406.1,142.2 408.6,141.6 411.2,141.0 413.8,140.4 416.3,139.8 418.9,139.2 421.4,138.6 424.0,138.0"/>
-<polyline class="cv2" points="65.5,258.0 68.1,258.0 70.7,258.0 73.2,258.0 75.8,258.0 78.3,258.0 80.9,257.7 83.5,257.3 86.0,257.0 88.6,256.6 91.1,256.2 93.7,255.8 96.3,255.5 98.8,255.1 101.4,254.7 103.9,254.3 106.5,254.0 109.1,253.6 111.6,253.2 114.2,252.8 116.7,252.4 119.3,252.0 121.9,251.6 124.4,251.2 127.0,250.8 129.5,250.5 132.1,250.1 134.7,249.7 137.2,249.3 139.8,248.8 142.3,248.4 144.9,248.0 147.5,247.6 150.0,247.2 152.6,246.8 155.2,246.4 157.7,246.0 160.3,245.6 162.8,245.1 165.4,244.7 168.0,244.3 170.5,243.9 173.1,243.5 175.6,243.0 178.2,242.6 180.8,242.2 183.3,241.7 185.9,241.3 188.4,240.9 191.0,240.5 193.6,240.0 196.1,239.6 198.7,239.2 201.2,238.7 203.8,238.3 206.4,237.8 208.9,237.4 211.5,237.0 214.0,236.5 216.6,236.1 219.2,235.6 221.7,235.2 224.3,234.7 226.8,234.3 229.4,233.8 232.0,233.4 234.5,232.9 237.1,232.5 239.6,232.0 242.2,231.6 244.8,231.1 247.3,230.7 249.9,230.2 252.4,229.8 255.0,229.3 257.6,228.8 260.1,228.4 262.7,227.9 265.3,227.5 267.8,227.0 270.4,226.5 272.9,226.1 275.5,225.6 278.1,225.2 280.6,224.7 283.2,224.2 285.7,223.8 288.3,223.3 290.9,222.8 293.4,222.4 296.0,221.9 298.5,221.4 301.1,221.0 303.7,220.5 306.2,220.0 308.8,219.6 311.3,219.1 313.9,218.6 316.5,218.1 319.0,217.7 321.6,217.2 324.1,216.7 326.7,216.3 329.3,215.8 331.8,215.3 334.4,214.9 336.9,214.4 339.5,213.9 342.1,213.4 344.6,213.0 347.2,212.5 349.7,212.0 352.3,211.5 354.9,211.1 357.4,210.6 360.0,210.1 362.5,209.6 365.1,209.2 367.7,208.7 370.2,208.2 372.8,207.8 375.4,207.3 377.9,206.8 380.5,206.3 383.0,205.9 385.6,205.4 388.2,204.9 390.7,204.4 393.3,204.0 395.8,203.5 398.4,203.0 401.0,202.5 403.5,202.1 406.1,201.6 408.6,201.1 411.2,200.7 413.8,200.2 416.3,199.7 418.9,199.2 421.4,198.8 424.0,198.3"/>
-<line class="vf" x1="74.6" y1="138" x2="74.6" y2="258"/>
-<line class="vw" x1="137.1" y1="138" x2="137.1" y2="258"/>
-<line class="vw" x1="359.9" y1="138" x2="359.9" y2="258"/>
-<line class="vs" x1="270.4" y1="138" x2="270.4" y2="258"/>
-<text class="nw" x="273.4" y="149">株価 45.98</text>
-<text class="nn" x="77.6" y="163" text-anchor="start">ゼロガンマ 37.2</text>
+<rect class="zn" x="58.0" y="138" width="16.1" height="120"/>
+<rect class="zp" x="74.1" y="138" width="349.9" height="120"/>
+<line class="gr" x1="58" y1="253.0" x2="424" y2="253.0"/>
+<text class="tk" x="54" y="256.5" text-anchor="end">0</text>
+<line class="gr" x1="58" y1="214.3" x2="424" y2="214.3"/>
+<text class="tk" x="54" y="217.8" text-anchor="end">5.0</text>
+<line class="gr" x1="58" y1="175.5" x2="424" y2="175.5"/>
+<text class="tk" x="54" y="179.0" text-anchor="end">10</text>
+<line class="ax" x1="58" y1="253.0" x2="424" y2="253.0"/>
+<polyline class="cv" points="59.8,258.0 62.4,257.2 65.0,256.3 67.6,255.5 70.2,254.6 72.8,253.8 75.4,252.9 78.0,252.0 80.6,251.1 83.2,250.3 85.8,249.4 88.4,248.5 91.0,247.6 93.6,246.7 96.2,245.8 98.8,244.9 101.4,244.0 104.0,243.1 106.6,242.2 109.2,241.2 111.8,240.3 114.4,239.4 117.0,238.5 119.6,237.5 122.2,236.6 124.8,235.7 127.4,234.7 130.0,233.8 132.6,232.8 135.2,231.9 137.8,230.9 140.4,230.0 143.0,229.0 145.6,228.1 148.2,227.1 150.8,226.1 153.4,225.2 156.0,224.2 158.6,223.3 161.3,222.3 163.9,221.3 166.5,220.4 169.1,219.4 171.7,218.4 174.3,217.4 176.9,216.5 179.5,215.5 182.1,214.5 184.7,213.6 187.3,212.6 189.9,211.6 192.5,210.7 195.1,209.7 197.7,208.7 200.3,207.8 202.9,206.8 205.5,205.9 208.1,204.9 210.7,203.9 213.3,203.0 215.9,202.0 218.5,201.1 221.1,200.1 223.7,199.2 226.3,198.2 228.9,197.3 231.5,196.3 234.1,195.4 236.7,194.5 239.3,193.5 241.9,192.6 244.5,191.7 247.1,190.7 249.7,189.8 252.3,188.9 254.9,188.0 257.5,187.1 260.1,186.2 262.7,185.2 265.3,184.3 267.9,183.5 270.5,182.6 273.1,181.7 275.7,180.8 278.3,179.9 280.9,179.0 283.5,178.2 286.1,177.3 288.7,176.4 291.3,175.6 293.9,174.7 296.5,173.9 299.1,173.0 301.7,172.2 304.3,171.3 306.9,170.5 309.5,169.7 312.1,168.8 314.7,168.0 317.3,167.2 319.9,166.4 322.5,165.6 325.1,164.8 327.7,164.0 330.3,163.2 332.9,162.4 335.5,161.7 338.2,160.9 340.8,160.1 343.4,159.3 346.0,158.6 348.6,157.8 351.2,157.1 353.8,156.3 356.4,155.6 359.0,154.9 361.6,154.1 364.2,153.4 366.8,152.7 369.4,152.0 372.0,151.3 374.6,150.6 377.2,149.8 379.8,149.2 382.4,148.5 385.0,147.8 387.6,147.1 390.2,146.4 392.8,145.7 395.4,145.1 398.0,144.4 400.6,143.7 403.2,143.1 405.8,142.4 408.4,141.8 411.0,141.1 413.6,140.5 416.2,139.9 418.8,139.2 421.4,138.6 424.0,138.0"/>
+<polyline class="cv2" points="59.8,257.3 62.4,256.9 65.0,256.6 67.6,256.2 70.2,255.9 72.8,255.5 75.4,255.2 78.0,254.8 80.6,254.5 83.2,254.1 85.8,253.7 88.4,253.4 91.0,253.0 93.6,252.6 96.2,252.3 98.8,251.9 101.4,251.5 104.0,251.1 106.6,250.7 109.2,250.4 111.8,250.0 114.4,249.6 117.0,249.2 119.6,248.8 122.2,248.4 124.8,248.0 127.4,247.6 130.0,247.2 132.6,246.8 135.2,246.4 137.8,246.0 140.4,245.6 143.0,245.2 145.6,244.8 148.2,244.4 150.8,244.0 153.4,243.6 156.0,243.2 158.6,242.8 161.3,242.4 163.9,241.9 166.5,241.5 169.1,241.1 171.7,240.7 174.3,240.3 176.9,239.8 179.5,239.4 182.1,239.0 184.7,238.6 187.3,238.1 189.9,237.7 192.5,237.3 195.1,236.9 197.7,236.4 200.3,236.0 202.9,235.6 205.5,235.1 208.1,234.7 210.7,234.3 213.3,233.8 215.9,233.4 218.5,232.9 221.1,232.5 223.7,232.1 226.3,231.6 228.9,231.2 231.5,230.7 234.1,230.3 236.7,229.8 239.3,229.4 241.9,228.9 244.5,228.5 247.1,228.1 249.7,227.6 252.3,227.2 254.9,226.7 257.5,226.3 260.1,225.8 262.7,225.4 265.3,224.9 267.9,224.4 270.5,224.0 273.1,223.5 275.7,223.1 278.3,222.6 280.9,222.2 283.5,221.7 286.1,221.3 288.7,220.8 291.3,220.4 293.9,219.9 296.5,219.4 299.1,219.0 301.7,218.5 304.3,218.1 306.9,217.6 309.5,217.2 312.1,216.7 314.7,216.2 317.3,215.8 319.9,215.3 322.5,214.9 325.1,214.4 327.7,214.0 330.3,213.5 332.9,213.0 335.5,212.6 338.2,212.1 340.8,211.7 343.4,211.2 346.0,210.7 348.6,210.3 351.2,209.8 353.8,209.4 356.4,208.9 359.0,208.5 361.6,208.0 364.2,207.5 366.8,207.1 369.4,206.6 372.0,206.2 374.6,205.7 377.2,205.3 379.8,204.8 382.4,204.3 385.0,203.9 387.6,203.4 390.2,203.0 392.8,202.5 395.4,202.1 398.0,201.6 400.6,201.1 403.2,200.7 405.8,200.2 408.4,199.8 411.0,199.3 413.6,198.9 416.2,198.4 418.8,198.0 421.4,197.5 424.0,197.1"/>
+<line class="vf" x1="75.0" y1="138" x2="75.0" y2="258"/>
+<line class="vw" x1="138.7" y1="138" x2="138.7" y2="258"/>
+<line class="vw" x1="366.6" y1="138" x2="366.6" y2="258"/>
+<line class="vs" x1="267.9" y1="138" x2="267.9" y2="258"/>
+<text class="nw" x="270.9" y="149">株価 45.67</text>
+<text class="nn" x="78.0" y="163" text-anchor="start">ゼロガンマ 37.2</text>
 <text class="pt" x="12" y="282">行使価格ごとのガンマ（今の株価で）</text>
 <text class="tk" x="424" y="282" text-anchor="end">百万ドル／1%</text>
-<line class="gr" x1="58" y1="368.8" x2="424" y2="368.8"/>
-<text class="tk" x="54" y="372.3" text-anchor="end">−2.0</text>
+<line class="gr" x1="58" y1="369.6" x2="424" y2="369.6"/>
+<text class="tk" x="54" y="373.1" text-anchor="end">−2.0</text>
 <line class="gr" x1="58" y1="336.0" x2="424" y2="336.0"/>
 <text class="tk" x="54" y="339.5" text-anchor="end">0</text>
-<line class="gr" x1="58" y1="303.2" x2="424" y2="303.2"/>
-<text class="tk" x="54" y="306.7" text-anchor="end">2.0</text>
+<line class="gr" x1="58" y1="302.4" x2="424" y2="302.4"/>
+<text class="tk" x="54" y="305.9" text-anchor="end">2.0</text>
 <line class="ax" x1="58" y1="336.0" x2="424" y2="336.0"/>
-<rect class="bpl" x="57.2" y="336.0" width="4.0" height="0.6"/>
-<rect class="bp" x="57.2" y="336.0" width="4.0" height="0.6"/>
-<rect class="bcl" x="68.3" y="333.7" width="4.0" height="2.3"/>
-<rect class="bc" x="68.3" y="334.7" width="4.0" height="1.3"/>
-<rect class="bpl" x="68.3" y="336.0" width="4.0" height="4.4"/>
-<rect class="bp" x="68.3" y="336.0" width="4.0" height="2.8"/>
-<rect class="bcl" x="79.5" y="335.9" width="4.0" height="0.6"/>
-<rect class="bc" x="79.5" y="335.9" width="4.0" height="0.6"/>
-<rect class="bcl" x="90.6" y="331.1" width="4.0" height="4.9"/>
-<rect class="bc" x="90.6" y="332.3" width="4.0" height="3.7"/>
-<rect class="bpl" x="90.6" y="336.0" width="4.0" height="4.6"/>
-<rect class="bp" x="90.6" y="336.0" width="4.0" height="3.1"/>
-<rect class="bcl" x="101.7" y="335.3" width="4.0" height="0.7"/>
-<rect class="bc" x="101.7" y="335.3" width="4.0" height="0.7"/>
-<rect class="bpl" x="101.7" y="336.0" width="4.0" height="0.6"/>
-<rect class="bp" x="101.7" y="336.0" width="4.0" height="0.6"/>
-<rect class="bcl" x="112.9" y="332.1" width="4.0" height="3.9"/>
-<rect class="bc" x="112.9" y="333.1" width="4.0" height="2.9"/>
-<rect class="bpl" x="112.9" y="336.0" width="4.0" height="5.5"/>
-<rect class="bp" x="112.9" y="336.0" width="4.0" height="4.2"/>
-<rect class="bcl" x="135.1" y="292.5" width="4.0" height="43.5"/>
-<rect class="bc" x="135.1" y="305.1" width="4.0" height="30.9"/>
-<rect class="bpl" x="135.1" y="336.0" width="4.0" height="22.0"/>
-<rect class="bp" x="135.1" y="336.0" width="4.0" height="16.6"/>
-<rect class="bcl" x="157.4" y="331.5" width="4.0" height="4.5"/>
-<rect class="bc" x="157.4" y="333.7" width="4.0" height="2.3"/>
-<rect class="bpl" x="157.4" y="336.0" width="4.0" height="6.1"/>
-<rect class="bp" x="157.4" y="336.0" width="4.0" height="5.0"/>
-<rect class="bcl" x="179.7" y="326.8" width="4.0" height="9.2"/>
-<rect class="bc" x="179.7" y="331.3" width="4.0" height="4.7"/>
-<rect class="bpl" x="179.7" y="336.0" width="4.0" height="5.3"/>
-<rect class="bp" x="179.7" y="336.0" width="4.0" height="3.3"/>
-<rect class="bcl" x="202.0" y="329.2" width="4.0" height="6.8"/>
-<rect class="bc" x="202.0" y="332.7" width="4.0" height="3.3"/>
-<rect class="bpl" x="202.0" y="336.0" width="4.0" height="5.6"/>
-<rect class="bp" x="202.0" y="336.0" width="4.0" height="4.5"/>
-<rect class="bcl" x="224.2" y="326.8" width="4.0" height="9.2"/>
-<rect class="bc" x="224.2" y="332.3" width="4.0" height="3.7"/>
-<rect class="bpl" x="224.2" y="336.0" width="4.0" height="5.1"/>
-<rect class="bp" x="224.2" y="336.0" width="4.0" height="4.0"/>
-<rect class="bcl" x="246.5" y="308.3" width="4.0" height="27.7"/>
-<rect class="bc" x="246.5" y="325.5" width="4.0" height="10.5"/>
-<rect class="bpl" x="246.5" y="336.0" width="4.0" height="12.9"/>
-<rect class="bp" x="246.5" y="336.0" width="4.0" height="9.5"/>
-<rect class="bcl" x="268.8" y="328.9" width="4.0" height="7.1"/>
-<rect class="bc" x="268.8" y="332.1" width="4.0" height="3.9"/>
-<rect class="bpl" x="268.8" y="336.0" width="4.0" height="5.6"/>
-<rect class="bp" x="268.8" y="336.0" width="4.0" height="3.6"/>
-<rect class="bcl" x="291.1" y="323.9" width="4.0" height="12.1"/>
-<rect class="bc" x="291.1" y="331.9" width="4.0" height="4.1"/>
-<rect class="bpl" x="291.1" y="336.0" width="4.0" height="2.1"/>
-<rect class="bp" x="291.1" y="336.0" width="4.0" height="1.8"/>
-<rect class="bcl" x="313.3" y="320.6" width="4.0" height="15.4"/>
-<rect class="bc" x="313.3" y="329.6" width="4.0" height="6.4"/>
-<rect class="bpl" x="313.3" y="336.0" width="4.0" height="2.6"/>
-<rect class="bp" x="313.3" y="336.0" width="4.0" height="2.3"/>
-<rect class="bcl" x="335.6" y="324.3" width="4.0" height="11.7"/>
-<rect class="bc" x="335.6" y="331.4" width="4.0" height="4.6"/>
-<rect class="bpl" x="335.6" y="336.0" width="4.0" height="2.9"/>
-<rect class="bp" x="335.6" y="336.0" width="4.0" height="1.9"/>
-<rect class="bcl" x="357.9" y="290.0" width="4.0" height="46.0"/>
-<rect class="bc" x="357.9" y="314.3" width="4.0" height="21.7"/>
-<rect class="bpl" x="357.9" y="336.0" width="4.0" height="21.1"/>
-<rect class="bp" x="357.9" y="336.0" width="4.0" height="18.7"/>
-<rect class="bcl" x="380.2" y="328.1" width="4.0" height="7.9"/>
-<rect class="bc" x="380.2" y="330.7" width="4.0" height="5.3"/>
-<rect class="bpl" x="380.2" y="336.0" width="4.0" height="2.4"/>
-<rect class="bp" x="380.2" y="336.0" width="4.0" height="2.1"/>
-<rect class="bcl" x="402.4" y="329.3" width="4.0" height="6.7"/>
-<rect class="bc" x="402.4" y="332.7" width="4.0" height="3.3"/>
-<rect class="bpl" x="402.4" y="336.0" width="4.0" height="1.6"/>
-<rect class="bp" x="402.4" y="336.0" width="4.0" height="1.4"/>
-<line class="vf" x1="74.6" y1="290" x2="74.6" y2="382"/>
-<line class="vw" x1="137.1" y1="290" x2="137.1" y2="382"/>
-<line class="vw" x1="359.9" y1="290" x2="359.9" y2="382"/>
-<line class="vs" x1="270.4" y1="290" x2="270.4" y2="382"/>
+<rect class="bpl" x="57.0" y="336.0" width="4.0" height="0.6"/>
+<rect class="bp" x="57.0" y="336.0" width="4.0" height="0.6"/>
+<rect class="bcl" x="68.4" y="333.4" width="4.0" height="2.6"/>
+<rect class="bc" x="68.4" y="334.6" width="4.0" height="1.4"/>
+<rect class="bpl" x="68.4" y="336.0" width="4.0" height="4.9"/>
+<rect class="bp" x="68.4" y="336.0" width="4.0" height="3.0"/>
+<rect class="bcl" x="79.8" y="335.9" width="4.0" height="0.6"/>
+<rect class="bc" x="79.8" y="335.9" width="4.0" height="0.6"/>
+<rect class="bcl" x="91.1" y="330.9" width="4.0" height="5.1"/>
+<rect class="bc" x="91.1" y="332.3" width="4.0" height="3.7"/>
+<rect class="bpl" x="91.1" y="336.0" width="4.0" height="5.0"/>
+<rect class="bp" x="91.1" y="336.0" width="4.0" height="3.2"/>
+<rect class="bcl" x="102.5" y="335.3" width="4.0" height="0.7"/>
+<rect class="bc" x="102.5" y="335.3" width="4.0" height="0.7"/>
+<rect class="bpl" x="102.5" y="336.0" width="4.0" height="0.6"/>
+<rect class="bp" x="102.5" y="336.0" width="4.0" height="0.6"/>
+<rect class="bcl" x="113.9" y="331.8" width="4.0" height="4.2"/>
+<rect class="bc" x="113.9" y="332.9" width="4.0" height="3.1"/>
+<rect class="bpl" x="113.9" y="336.0" width="4.0" height="6.0"/>
+<rect class="bp" x="113.9" y="336.0" width="4.0" height="4.4"/>
+<rect class="bcl" x="136.7" y="290.0" width="4.0" height="46.0"/>
+<rect class="bc" x="136.7" y="304.4" width="4.0" height="31.6"/>
+<rect class="bpl" x="136.7" y="336.0" width="4.0" height="23.2"/>
+<rect class="bp" x="136.7" y="336.0" width="4.0" height="17.1"/>
+<rect class="bcl" x="159.5" y="331.1" width="4.0" height="4.9"/>
+<rect class="bc" x="159.5" y="333.5" width="4.0" height="2.5"/>
+<rect class="bpl" x="159.5" y="336.0" width="4.0" height="6.8"/>
+<rect class="bp" x="159.5" y="336.0" width="4.0" height="5.5"/>
+<rect class="bcl" x="182.3" y="325.9" width="4.0" height="10.1"/>
+<rect class="bc" x="182.3" y="330.8" width="4.0" height="5.2"/>
+<rect class="bpl" x="182.3" y="336.0" width="4.0" height="5.9"/>
+<rect class="bp" x="182.3" y="336.0" width="4.0" height="3.6"/>
+<rect class="bcl" x="205.1" y="328.7" width="4.0" height="7.3"/>
+<rect class="bc" x="205.1" y="332.5" width="4.0" height="3.5"/>
+<rect class="bpl" x="205.1" y="336.0" width="4.0" height="5.9"/>
+<rect class="bp" x="205.1" y="336.0" width="4.0" height="4.8"/>
+<rect class="bcl" x="227.9" y="326.1" width="4.0" height="9.9"/>
+<rect class="bc" x="227.9" y="332.1" width="4.0" height="3.9"/>
+<rect class="bpl" x="227.9" y="336.0" width="4.0" height="5.5"/>
+<rect class="bp" x="227.9" y="336.0" width="4.0" height="4.3"/>
+<rect class="bcl" x="250.6" y="307.2" width="4.0" height="28.8"/>
+<rect class="bc" x="250.6" y="325.1" width="4.0" height="10.9"/>
+<rect class="bpl" x="250.6" y="336.0" width="4.0" height="13.4"/>
+<rect class="bp" x="250.6" y="336.0" width="4.0" height="9.8"/>
+<rect class="bcl" x="273.4" y="328.8" width="4.0" height="7.2"/>
+<rect class="bc" x="273.4" y="332.0" width="4.0" height="4.0"/>
+<rect class="bpl" x="273.4" y="336.0" width="4.0" height="5.6"/>
+<rect class="bp" x="273.4" y="336.0" width="4.0" height="3.7"/>
+<rect class="bcl" x="296.2" y="324.2" width="4.0" height="11.8"/>
+<rect class="bc" x="296.2" y="331.8" width="4.0" height="4.2"/>
+<rect class="bpl" x="296.2" y="336.0" width="4.0" height="2.1"/>
+<rect class="bp" x="296.2" y="336.0" width="4.0" height="1.9"/>
+<rect class="bcl" x="319.0" y="320.3" width="4.0" height="15.7"/>
+<rect class="bc" x="319.0" y="328.9" width="4.0" height="7.1"/>
+<rect class="bpl" x="319.0" y="336.0" width="4.0" height="2.8"/>
+<rect class="bp" x="319.0" y="336.0" width="4.0" height="2.6"/>
+<rect class="bcl" x="341.8" y="324.6" width="4.0" height="11.4"/>
+<rect class="bc" x="341.8" y="331.3" width="4.0" height="4.7"/>
+<rect class="bpl" x="341.8" y="336.0" width="4.0" height="2.9"/>
+<rect class="bp" x="341.8" y="336.0" width="4.0" height="2.0"/>
+<rect class="bcl" x="364.6" y="290.2" width="4.0" height="45.8"/>
+<rect class="bc" x="364.6" y="313.6" width="4.0" height="22.4"/>
+<rect class="bpl" x="364.6" y="336.0" width="4.0" height="21.5"/>
+<rect class="bp" x="364.6" y="336.0" width="4.0" height="19.2"/>
+<rect class="bcl" x="387.4" y="327.7" width="4.0" height="8.3"/>
+<rect class="bc" x="387.4" y="330.1" width="4.0" height="5.9"/>
+<rect class="bpl" x="387.4" y="336.0" width="4.0" height="2.6"/>
+<rect class="bp" x="387.4" y="336.0" width="4.0" height="2.3"/>
+<rect class="bcl" x="410.1" y="329.6" width="4.0" height="6.4"/>
+<rect class="bc" x="410.1" y="332.7" width="4.0" height="3.3"/>
+<rect class="bpl" x="410.1" y="336.0" width="4.0" height="1.6"/>
+<rect class="bp" x="410.1" y="336.0" width="4.0" height="1.4"/>
+<line class="vf" x1="75.0" y1="290" x2="75.0" y2="382"/>
+<line class="vw" x1="138.7" y1="290" x2="138.7" y2="382"/>
+<line class="vw" x1="366.6" y1="290" x2="366.6" y2="382"/>
+<line class="vs" x1="267.9" y1="290" x2="267.9" y2="382"/>
 <text class="pt" x="12" y="404">行使価格ごとの建玉（45日以内の満期）</text>
 <text class="tk" x="424" y="404" text-anchor="end">枚</text>
 <line class="gr" x1="58" y1="498.4" x2="424" y2="498.4"/>
@@ -154,130 +154,130 @@ svg { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:
 <line class="gr" x1="58" y1="417.6" x2="424" y2="417.6"/>
 <text class="tk" x="54" y="421.1" text-anchor="end">50k</text>
 <line class="ax" x1="58" y1="458.0" x2="424" y2="458.0"/>
-<rect class="bpl" x="57.2" y="458.0" width="4.0" height="0.6"/>
-<rect class="bp" x="57.2" y="458.0" width="4.0" height="0.6"/>
-<rect class="bcl" x="68.3" y="455.1" width="4.0" height="2.9"/>
-<rect class="bc" x="68.3" y="456.3" width="4.0" height="1.7"/>
-<rect class="bpl" x="68.3" y="458.0" width="4.0" height="5.8"/>
-<rect class="bp" x="68.3" y="458.0" width="4.0" height="4.1"/>
-<rect class="bcl" x="79.5" y="457.8" width="4.0" height="0.6"/>
-<rect class="bc" x="79.5" y="457.8" width="4.0" height="0.6"/>
-<rect class="bcl" x="90.6" y="451.8" width="4.0" height="6.2"/>
-<rect class="bc" x="90.6" y="452.9" width="4.0" height="5.1"/>
-<rect class="bpl" x="90.6" y="458.0" width="4.0" height="5.6"/>
-<rect class="bp" x="90.6" y="458.0" width="4.0" height="4.2"/>
-<rect class="bcl" x="101.7" y="457.0" width="4.0" height="1.0"/>
-<rect class="bc" x="101.7" y="457.0" width="4.0" height="1.0"/>
-<rect class="bpl" x="101.7" y="458.0" width="4.0" height="0.6"/>
-<rect class="bp" x="101.7" y="458.0" width="4.0" height="0.6"/>
-<rect class="bcl" x="112.9" y="453.7" width="4.0" height="4.3"/>
-<rect class="bc" x="112.9" y="454.6" width="4.0" height="3.4"/>
-<rect class="bpl" x="112.9" y="458.0" width="4.0" height="6.1"/>
-<rect class="bp" x="112.9" y="458.0" width="4.0" height="5.1"/>
-<rect class="bcl" x="135.1" y="412.0" width="4.0" height="46.0"/>
-<rect class="bc" x="135.1" y="420.9" width="4.0" height="37.1"/>
-<rect class="bpl" x="135.1" y="458.0" width="4.0" height="24.2"/>
-<rect class="bp" x="135.1" y="458.0" width="4.0" height="20.5"/>
-<rect class="bcl" x="157.4" y="454.2" width="4.0" height="3.8"/>
-<rect class="bc" x="157.4" y="455.5" width="4.0" height="2.5"/>
-<rect class="bpl" x="157.4" y="458.0" width="4.0" height="6.3"/>
-<rect class="bp" x="157.4" y="458.0" width="4.0" height="5.6"/>
-<rect class="bcl" x="179.7" y="450.3" width="4.0" height="7.7"/>
-<rect class="bc" x="179.7" y="452.8" width="4.0" height="5.2"/>
-<rect class="bpl" x="179.7" y="458.0" width="4.0" height="4.7"/>
-<rect class="bp" x="179.7" y="458.0" width="4.0" height="3.6"/>
-<rect class="bcl" x="202.0" y="452.9" width="4.0" height="5.1"/>
-<rect class="bc" x="202.0" y="454.7" width="4.0" height="3.3"/>
-<rect class="bpl" x="202.0" y="458.0" width="4.0" height="5.6"/>
-<rect class="bp" x="202.0" y="458.0" width="4.0" height="5.0"/>
-<rect class="bcl" x="224.2" y="451.6" width="4.0" height="6.4"/>
-<rect class="bc" x="224.2" y="454.3" width="4.0" height="3.7"/>
-<rect class="bpl" x="224.2" y="458.0" width="4.0" height="4.6"/>
-<rect class="bp" x="224.2" y="458.0" width="4.0" height="4.0"/>
-<rect class="bcl" x="246.5" y="439.6" width="4.0" height="18.4"/>
-<rect class="bc" x="246.5" y="447.6" width="4.0" height="10.4"/>
-<rect class="bpl" x="246.5" y="458.0" width="4.0" height="11.3"/>
-<rect class="bp" x="246.5" y="458.0" width="4.0" height="9.7"/>
-<rect class="bcl" x="268.8" y="453.0" width="4.0" height="5.0"/>
-<rect class="bc" x="268.8" y="454.4" width="4.0" height="3.6"/>
-<rect class="bpl" x="268.8" y="458.0" width="4.0" height="4.5"/>
-<rect class="bp" x="268.8" y="458.0" width="4.0" height="3.6"/>
-<rect class="bcl" x="291.1" y="450.8" width="4.0" height="7.2"/>
-<rect class="bc" x="291.1" y="454.3" width="4.0" height="3.7"/>
-<rect class="bpl" x="291.1" y="458.0" width="4.0" height="2.0"/>
-<rect class="bp" x="291.1" y="458.0" width="4.0" height="1.8"/>
-<rect class="bcl" x="313.3" y="448.5" width="4.0" height="9.5"/>
-<rect class="bc" x="313.3" y="452.5" width="4.0" height="5.5"/>
-<rect class="bpl" x="313.3" y="458.0" width="4.0" height="2.2"/>
-<rect class="bp" x="313.3" y="458.0" width="4.0" height="2.1"/>
-<rect class="bcl" x="335.6" y="450.7" width="4.0" height="7.3"/>
-<rect class="bc" x="335.6" y="453.9" width="4.0" height="4.1"/>
-<rect class="bpl" x="335.6" y="458.0" width="4.0" height="2.3"/>
-<rect class="bp" x="335.6" y="458.0" width="4.0" height="1.9"/>
-<rect class="bcl" x="357.9" y="426.9" width="4.0" height="31.1"/>
-<rect class="bc" x="357.9" y="438.4" width="4.0" height="19.6"/>
-<rect class="bpl" x="357.9" y="458.0" width="4.0" height="18.2"/>
-<rect class="bp" x="357.9" y="458.0" width="4.0" height="17.1"/>
-<rect class="bcl" x="380.2" y="451.4" width="4.0" height="6.6"/>
-<rect class="bc" x="380.2" y="452.7" width="4.0" height="5.3"/>
-<rect class="bpl" x="380.2" y="458.0" width="4.0" height="2.2"/>
-<rect class="bp" x="380.2" y="458.0" width="4.0" height="2.1"/>
-<rect class="bcl" x="402.4" y="452.7" width="4.0" height="5.3"/>
-<rect class="bc" x="402.4" y="454.6" width="4.0" height="3.4"/>
-<rect class="bpl" x="402.4" y="458.0" width="4.0" height="1.4"/>
-<rect class="bp" x="402.4" y="458.0" width="4.0" height="1.3"/>
-<line class="vf" x1="74.6" y1="412" x2="74.6" y2="504"/>
-<line class="vw" x1="137.1" y1="412" x2="137.1" y2="504"/>
-<line class="vw" x1="359.9" y1="412" x2="359.9" y2="504"/>
-<line class="vs" x1="270.4" y1="412" x2="270.4" y2="504"/>
-<text class="nw" x="140.1" y="500.0" text-anchor="start">プットの壁 40</text>
-<text class="nw" x="362.9" y="422.0" text-anchor="start">コールの壁 50</text>
+<rect class="bpl" x="57.0" y="458.0" width="4.0" height="0.6"/>
+<rect class="bp" x="57.0" y="458.0" width="4.0" height="0.6"/>
+<rect class="bcl" x="68.4" y="455.1" width="4.0" height="2.9"/>
+<rect class="bc" x="68.4" y="456.3" width="4.0" height="1.7"/>
+<rect class="bpl" x="68.4" y="458.0" width="4.0" height="5.8"/>
+<rect class="bp" x="68.4" y="458.0" width="4.0" height="4.1"/>
+<rect class="bcl" x="79.8" y="457.8" width="4.0" height="0.6"/>
+<rect class="bc" x="79.8" y="457.8" width="4.0" height="0.6"/>
+<rect class="bcl" x="91.1" y="451.8" width="4.0" height="6.2"/>
+<rect class="bc" x="91.1" y="452.9" width="4.0" height="5.1"/>
+<rect class="bpl" x="91.1" y="458.0" width="4.0" height="5.6"/>
+<rect class="bp" x="91.1" y="458.0" width="4.0" height="4.2"/>
+<rect class="bcl" x="102.5" y="457.0" width="4.0" height="1.0"/>
+<rect class="bc" x="102.5" y="457.0" width="4.0" height="1.0"/>
+<rect class="bpl" x="102.5" y="458.0" width="4.0" height="0.6"/>
+<rect class="bp" x="102.5" y="458.0" width="4.0" height="0.6"/>
+<rect class="bcl" x="113.9" y="453.7" width="4.0" height="4.3"/>
+<rect class="bc" x="113.9" y="454.6" width="4.0" height="3.4"/>
+<rect class="bpl" x="113.9" y="458.0" width="4.0" height="6.1"/>
+<rect class="bp" x="113.9" y="458.0" width="4.0" height="5.1"/>
+<rect class="bcl" x="136.7" y="412.0" width="4.0" height="46.0"/>
+<rect class="bc" x="136.7" y="420.9" width="4.0" height="37.1"/>
+<rect class="bpl" x="136.7" y="458.0" width="4.0" height="24.2"/>
+<rect class="bp" x="136.7" y="458.0" width="4.0" height="20.5"/>
+<rect class="bcl" x="159.5" y="454.2" width="4.0" height="3.8"/>
+<rect class="bc" x="159.5" y="455.5" width="4.0" height="2.5"/>
+<rect class="bpl" x="159.5" y="458.0" width="4.0" height="6.3"/>
+<rect class="bp" x="159.5" y="458.0" width="4.0" height="5.6"/>
+<rect class="bcl" x="182.3" y="450.3" width="4.0" height="7.7"/>
+<rect class="bc" x="182.3" y="452.8" width="4.0" height="5.2"/>
+<rect class="bpl" x="182.3" y="458.0" width="4.0" height="4.7"/>
+<rect class="bp" x="182.3" y="458.0" width="4.0" height="3.6"/>
+<rect class="bcl" x="205.1" y="452.9" width="4.0" height="5.1"/>
+<rect class="bc" x="205.1" y="454.7" width="4.0" height="3.3"/>
+<rect class="bpl" x="205.1" y="458.0" width="4.0" height="5.6"/>
+<rect class="bp" x="205.1" y="458.0" width="4.0" height="5.0"/>
+<rect class="bcl" x="227.9" y="451.6" width="4.0" height="6.4"/>
+<rect class="bc" x="227.9" y="454.3" width="4.0" height="3.7"/>
+<rect class="bpl" x="227.9" y="458.0" width="4.0" height="4.6"/>
+<rect class="bp" x="227.9" y="458.0" width="4.0" height="4.0"/>
+<rect class="bcl" x="250.6" y="439.6" width="4.0" height="18.4"/>
+<rect class="bc" x="250.6" y="447.6" width="4.0" height="10.4"/>
+<rect class="bpl" x="250.6" y="458.0" width="4.0" height="11.3"/>
+<rect class="bp" x="250.6" y="458.0" width="4.0" height="9.7"/>
+<rect class="bcl" x="273.4" y="453.0" width="4.0" height="5.0"/>
+<rect class="bc" x="273.4" y="454.4" width="4.0" height="3.6"/>
+<rect class="bpl" x="273.4" y="458.0" width="4.0" height="4.5"/>
+<rect class="bp" x="273.4" y="458.0" width="4.0" height="3.6"/>
+<rect class="bcl" x="296.2" y="450.8" width="4.0" height="7.2"/>
+<rect class="bc" x="296.2" y="454.3" width="4.0" height="3.7"/>
+<rect class="bpl" x="296.2" y="458.0" width="4.0" height="2.0"/>
+<rect class="bp" x="296.2" y="458.0" width="4.0" height="1.8"/>
+<rect class="bcl" x="319.0" y="448.5" width="4.0" height="9.5"/>
+<rect class="bc" x="319.0" y="452.5" width="4.0" height="5.5"/>
+<rect class="bpl" x="319.0" y="458.0" width="4.0" height="2.2"/>
+<rect class="bp" x="319.0" y="458.0" width="4.0" height="2.1"/>
+<rect class="bcl" x="341.8" y="450.7" width="4.0" height="7.3"/>
+<rect class="bc" x="341.8" y="453.9" width="4.0" height="4.1"/>
+<rect class="bpl" x="341.8" y="458.0" width="4.0" height="2.3"/>
+<rect class="bp" x="341.8" y="458.0" width="4.0" height="1.9"/>
+<rect class="bcl" x="364.6" y="426.9" width="4.0" height="31.1"/>
+<rect class="bc" x="364.6" y="438.4" width="4.0" height="19.6"/>
+<rect class="bpl" x="364.6" y="458.0" width="4.0" height="18.2"/>
+<rect class="bp" x="364.6" y="458.0" width="4.0" height="17.1"/>
+<rect class="bcl" x="387.4" y="451.4" width="4.0" height="6.6"/>
+<rect class="bc" x="387.4" y="452.7" width="4.0" height="5.3"/>
+<rect class="bpl" x="387.4" y="458.0" width="4.0" height="2.2"/>
+<rect class="bp" x="387.4" y="458.0" width="4.0" height="2.1"/>
+<rect class="bcl" x="410.1" y="452.7" width="4.0" height="5.3"/>
+<rect class="bc" x="410.1" y="454.6" width="4.0" height="3.4"/>
+<rect class="bpl" x="410.1" y="458.0" width="4.0" height="1.4"/>
+<rect class="bp" x="410.1" y="458.0" width="4.0" height="1.3"/>
+<line class="vf" x1="75.0" y1="412" x2="75.0" y2="504"/>
+<line class="vw" x1="138.7" y1="412" x2="138.7" y2="504"/>
+<line class="vw" x1="366.6" y1="412" x2="366.6" y2="504"/>
+<line class="vs" x1="267.9" y1="412" x2="267.9" y2="504"/>
+<text class="nw" x="141.7" y="500.0" text-anchor="start">プットの壁 40</text>
+<text class="nw" x="363.6" y="422.0" text-anchor="end">コールの壁 50</text>
 <text class="pt" x="12" y="526">主な満期 12/31 だけのガンマ（最大の契約 40C）</text>
 <text class="tk" x="424" y="526" text-anchor="end">百万ドル／1%</text>
-<line class="gr" x1="58" y1="605.6" x2="424" y2="605.6"/>
-<text class="tk" x="54" y="609.1" text-anchor="end">−1.0</text>
+<line class="gr" x1="58" y1="588.0" x2="424" y2="588.0"/>
+<text class="tk" x="54" y="591.5" text-anchor="end">−0.5</text>
 <line class="gr" x1="58" y1="570.0" x2="424" y2="570.0"/>
 <text class="tk" x="54" y="573.5" text-anchor="end">0</text>
-<line class="gr" x1="58" y1="534.4" x2="424" y2="534.4"/>
-<text class="tk" x="54" y="537.9" text-anchor="end">1.0</text>
+<line class="gr" x1="58" y1="552.0" x2="424" y2="552.0"/>
+<text class="tk" x="54" y="555.5" text-anchor="end">0.5</text>
 <line class="ax" x1="58" y1="570.0" x2="424" y2="570.0"/>
-<rect class="bc" x="68.3" y="569.9" width="4.0" height="0.6"/>
-<rect class="bp" x="68.3" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="90.6" y="570.0" width="4.0" height="0.6"/>
-<rect class="bp" x="90.6" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="112.9" y="570.0" width="4.0" height="0.6"/>
-<rect class="bp" x="112.9" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="135.1" y="534.0" width="4.0" height="36.0"/>
-<rect class="bp" x="135.1" y="570.0" width="4.0" height="1.1"/>
-<rect class="bc" x="157.4" y="569.3" width="4.0" height="0.7"/>
-<rect class="bp" x="157.4" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="179.7" y="568.7" width="4.0" height="1.3"/>
-<rect class="bp" x="179.7" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="202.0" y="569.5" width="4.0" height="0.6"/>
-<rect class="bp" x="202.0" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="224.2" y="569.9" width="4.0" height="0.6"/>
-<rect class="bp" x="224.2" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="246.5" y="568.8" width="4.0" height="1.2"/>
-<rect class="bp" x="246.5" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="268.8" y="569.9" width="4.0" height="0.6"/>
-<rect class="bp" x="268.8" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="291.1" y="569.8" width="4.0" height="0.6"/>
-<rect class="bp" x="291.1" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="313.3" y="569.8" width="4.0" height="0.6"/>
-<rect class="bp" x="313.3" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="335.6" y="569.8" width="4.0" height="0.6"/>
-<rect class="bp" x="335.6" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="357.9" y="567.9" width="4.0" height="2.1"/>
-<rect class="bp" x="357.9" y="570.0" width="4.0" height="0.7"/>
-<rect class="bc" x="380.2" y="569.8" width="4.0" height="0.6"/>
-<rect class="bp" x="380.2" y="570.0" width="4.0" height="0.6"/>
-<rect class="bc" x="402.4" y="569.7" width="4.0" height="0.6"/>
-<rect class="bp" x="402.4" y="570.0" width="4.0" height="0.6"/>
-<line class="vf" x1="74.6" y1="534" x2="74.6" y2="606"/>
-<line class="vw" x1="137.1" y1="534" x2="137.1" y2="606"/>
-<line class="vw" x1="359.9" y1="534" x2="359.9" y2="606"/>
-<line class="vs" x1="270.4" y1="534" x2="270.4" y2="606"/>
-<text class="tk" x="137.1" y="620" text-anchor="middle">40</text>
-<text class="tk" x="248.5" y="620" text-anchor="middle">45</text>
-<text class="tk" x="359.9" y="620" text-anchor="middle">50</text>
+<rect class="bc" x="68.4" y="569.9" width="4.0" height="0.6"/>
+<rect class="bp" x="68.4" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="91.1" y="570.0" width="4.0" height="0.6"/>
+<rect class="bp" x="91.1" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="113.9" y="570.0" width="4.0" height="0.6"/>
+<rect class="bp" x="113.9" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="136.7" y="534.0" width="4.0" height="36.0"/>
+<rect class="bp" x="136.7" y="570.0" width="4.0" height="1.1"/>
+<rect class="bc" x="159.5" y="569.3" width="4.0" height="0.7"/>
+<rect class="bp" x="159.5" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="182.3" y="568.6" width="4.0" height="1.4"/>
+<rect class="bp" x="182.3" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="205.1" y="569.5" width="4.0" height="0.6"/>
+<rect class="bp" x="205.1" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="227.9" y="569.9" width="4.0" height="0.6"/>
+<rect class="bp" x="227.9" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="250.6" y="568.7" width="4.0" height="1.3"/>
+<rect class="bp" x="250.6" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="273.4" y="569.9" width="4.0" height="0.6"/>
+<rect class="bp" x="273.4" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="296.2" y="569.8" width="4.0" height="0.6"/>
+<rect class="bp" x="296.2" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="319.0" y="569.8" width="4.0" height="0.6"/>
+<rect class="bp" x="319.0" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="341.8" y="569.8" width="4.0" height="0.6"/>
+<rect class="bp" x="341.8" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="364.6" y="567.9" width="4.0" height="2.1"/>
+<rect class="bp" x="364.6" y="570.0" width="4.0" height="0.7"/>
+<rect class="bc" x="387.4" y="569.8" width="4.0" height="0.6"/>
+<rect class="bp" x="387.4" y="570.0" width="4.0" height="0.6"/>
+<rect class="bc" x="410.1" y="569.7" width="4.0" height="0.6"/>
+<rect class="bp" x="410.1" y="570.0" width="4.0" height="0.6"/>
+<line class="vf" x1="75.0" y1="534" x2="75.0" y2="606"/>
+<line class="vw" x1="138.7" y1="534" x2="138.7" y2="606"/>
+<line class="vw" x1="366.6" y1="534" x2="366.6" y2="606"/>
+<line class="vs" x1="267.9" y1="534" x2="267.9" y2="606"/>
+<text class="tk" x="138.7" y="620" text-anchor="middle">40</text>
+<text class="tk" x="252.6" y="620" text-anchor="middle">45</text>
+<text class="tk" x="366.6" y="620" text-anchor="middle">50</text>
 </svg>
