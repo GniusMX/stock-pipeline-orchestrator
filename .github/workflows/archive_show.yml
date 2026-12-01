@@ -1,0 +1,49 @@
+name: Archive Show（アーカイブの確かめ・手動のみ）
+
+# ★2026-12（第270回 B08 の後）: History Slim が保存した元の履歴は、アーカイブのリポジトリの「隠れた参照」
+#   refs/archive/<印>/heads/main にあり、GitHub の画面（ブランチ・コミット）には出ない。
+#   この実行は、①②③のアーカイブについて、その参照・コミット数を表に出し、画面で見られるように
+#   ブランチ full-history-<印> を作る（既にあれば何もしない。消さない・上書きしない・force しない）。
+#   ログ: このリポジトリは公開なので、SHA・数だけを出す（ファイルの名前・コミットの文は出さない）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      make_branch:
+        description: '画面で見られるブランチ full-history-<印> を作る'
+        type: boolean
+        default: true
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: アーカイブを確かめる
+        env:
+          MAKE_BRANCH: ${{ github.event.inputs.make_branch }}
+        run: |
+          set -u
+          BASE="https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX"
+          echo "## アーカイブの確かめ" >> "$GITHUB_STEP_SUMMARY"
+          echo "| アーカイブ | 印 | 元の main | コミット数 | 画面のブランチ |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for r in stock-rule-parameters stock-rule-engine stock-data-ai; do
+            A="$BASE/$r-archive.git"
+            refs=$(git ls-remote "$A" 'refs/archive/*/heads/main' 2>/dev/null || true)
+            if [ -z "$refs" ]; then echo "| $r-archive | （保存された履歴が見つからない） | | | |" >> "$GITHUB_STEP_SUMMARY"; continue; fi
+            while read -r sha ref; do
+              st=$(echo "$ref" | cut -d/ -f3)
+              rm -rf w.git; git init -q --bare w.git
+              git -C w.git fetch -q --filter=blob:none "$A" "$ref:refs/heads/x"
+              n=$(git -C w.git rev-list --count refs/heads/x)
+              br="full-history-$st"; made="—"
+              if [ "$MAKE_BRANCH" = true ]; then
+                if git ls-remote --exit-code "$A" "refs/heads/$br" >/dev/null 2>&1; then made="$br（あり）"
+                elif git -C w.git push -q "$A" "refs/heads/x:refs/heads/$br"; then made="$br（作成）"
+                else made="作れませんでした"; fi
+              fi
+              echo "| $r-archive | $st | ${sha:0:8} | $n | $made |" >> "$GITHUB_STEP_SUMMARY"
+            done <<< "$refs"
+          done
+          cat "$GITHUB_STEP_SUMMARY"
