@@ -16,6 +16,7 @@ name: Run Intraday Decision (ベンザイテンシステム 場中判定)
 #   A03 時刻のガードは米国の休場日・短縮取引日も見る（ci/market_calendar.py。感謝祭・クリスマスなどは場中ではない）
 #   A04・A06 パッケージの版の固定・pip のキャッシュ・区間ごとの所要時間
 #   B01・B03・B06 ②は①、③は②のフォルダから直接読む。①は日次（daily）で走らせ、②の入力の漏れがあれば all で取り直す。実行の記録 intraday_run_manifest.json
+# ★2026-12（第270回 B04・B04b）: ①②の保存の直前に ci/b04_store.py で「意味のない変化」を前の版の値に戻す（容量の対策。最終行＝場中の暫定バーはいつも今回の値）
 
 on:
   schedule:
@@ -92,6 +93,7 @@ jobs:
           for attempt in 1 2 3; do
             touch "$RUNNER_TEMP/marker1"
             $T "① main.py（daily）" -- env SDA_MODE=daily python main.py || exit 1
+            $T "① B04 整理" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . --changed --rel 1e-5 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"
             $T "① 保存" -- $SP . "Auto: Intraday market data (provisional)" -- . && rc=0 || rc=$?
             [ $rc = 0 ] && break
             [ $rc = 10 ] || exit 1
@@ -113,7 +115,7 @@ jobs:
           run2() {
             git -C "$GITHUB_WORKSPACE/repo2" checkout -q -- $OUT2
             rm -f "$INPUTS_USED_FILE"
-            (cd "$GITHUB_WORKSPACE/repo2" && DATA_LOCAL_SHA="$SHA1" $T "② main.py" -- python main.py)
+            (cd "$GITHUB_WORKSPACE/repo2" && DATA_LOCAL_SHA="$SHA1" $T "② main.py" -- python main.py && { $T "② B04 整理" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . $OUT2 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"; })
           }
           run2 || exit 1
           res=$(python orch/ci/check_inputs.py repo1 "$INPUTS_USED_FILE" "$RUNNER_TEMP/marker1" | tail -1 || echo "missing:check_inputs の実行に失敗")
@@ -122,6 +124,7 @@ jobs:
             cd repo1
             touch "$RUNNER_TEMP/marker1"
             $T "① main.py（all・漏れの取り直し）" -- env SDA_MODE=all python main.py || exit 1
+            $T "① B04 整理（all）" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . --changed --rel 1e-5 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"
             $T "① 保存（all）" -- $SP . "Auto: Intraday market data (provisional)" -- . && rc=0 || rc=$?
             [ $rc = 0 ] || { echo "①の保存（all）に失敗（$rc）"; exit 1; }
             SHA1=$(git rev-parse HEAD); echo "SHA1=$SHA1" >> "$GITHUB_ENV"; echo "SDA=all" >> "$GITHUB_ENV"
