@@ -23,6 +23,9 @@ concurrency:
 #   B03 ①は日次（daily）で走らせる。②が読んだ①のファイルが、この実行の①で書かれたかを確かめ、漏れがあれば①を all で取り直して②をやり直す。
 #       研究用（research）のデータは、判定を保存した後に同じ実行の中で取る（更新の頻度は今と同じ）
 #   B06 実行の記録 run_manifest.json（どの①・②のコミットから作った判定か、入力・出力のハッシュ、版）を③の判定と同じコミットで保存
+# ★2026-12（第270回 B04・B04b、容量の対策）: 保存の直前に ci/b04_store.py で「意味のない変化」を前の版の値に戻す。
+#   ①: 相対差 1e-5 以下の値の揺れ（Yahoo の調整後の値の揺れ）と、値の変わらない行の時刻の列。②③: 値の変わらない行の時刻の列。
+#   最終行はいつも今回の値（③が読むのは最終行の時刻だけ）。失敗したら整理せずに保存する（データは正しいまま）
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
@@ -72,6 +75,7 @@ jobs:
           for attempt in 1 2 3; do
             touch "$RUNNER_TEMP/marker1"
             $T "① main.py（$MODE）" -- env SDA_MODE=$MODE python main.py || exit 1
+            $T "① B04 整理" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . --changed --rel 1e-5 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"
             $T "① 保存" -- $SP . "Auto: Update market data" -- . && rc=0 || rc=$?
             [ $rc = 0 ] && break
             [ $rc = 10 ] || exit 1
@@ -94,7 +98,7 @@ jobs:
           run2() {   # 前回の出力（ML の凍結に使う）を、取得した時点のものに戻してから計算する
             git -C "$GITHUB_WORKSPACE/repo2" checkout -q -- $OUT2
             rm -f "$INPUTS_USED_FILE"
-            (cd "$GITHUB_WORKSPACE/repo2" && DATA_LOCAL_SHA="$SHA1" $T "② main.py" -- python main.py)
+            (cd "$GITHUB_WORKSPACE/repo2" && DATA_LOCAL_SHA="$SHA1" $T "② main.py" -- python main.py && { $T "② B04 整理" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . $OUT2 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"; })
           }
           run2 || exit 1
           # B03: ②が読んだ①のファイルが、この実行の①で書かれたか（日次の取得の漏れ）
@@ -105,6 +109,7 @@ jobs:
               cd repo1
               touch "$RUNNER_TEMP/marker1"
               $T "① main.py（all・漏れの取り直し）" -- env SDA_MODE=all python main.py || exit 1
+              $T "① B04 整理（all）" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . --changed --rel 1e-5 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"
               $T "① 保存（all）" -- $SP . "Auto: Update market data" -- . && rc=0 || rc=$?
               [ $rc = 0 ] || { echo "①の保存（all）に失敗（$rc）"; exit 1; }
               SHA1=$(git rev-parse HEAD); echo "SHA1=$SHA1" >> "$GITHUB_ENV"; echo "SDA=all" >> "$GITHUB_ENV"; echo "sda_mode=all" >> "$GITHUB_OUTPUT"
@@ -138,6 +143,7 @@ jobs:
           run3() {   # 前回の判定（③が読む）を、取得した時点のものに戻してから判定する
             git checkout -q -- SMH_rule_decisions.csv QQQ_rule_decisions.csv latest_rule_decision.txt
             $T "③ main.py" -- python main.py || return 1
+            $T "③ B04 整理" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . SMH_rule_decisions.csv QQQ_rule_decisions.csv || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"
             python "$GITHUB_WORKSPACE/orch/ci/manifest.py" run_manifest.json kind=daily sda_mode="$SDA" result=ok \
               orch_sha="$(git -C "$GITHUB_WORKSPACE/orch" rev-parse HEAD)" repo1_base="$BASE1" repo1_used="$SHA1" \
               repo2_base="$BASE2" repo2_used="$SHA2" repo3_base="$(git rev-parse HEAD)" \
@@ -191,6 +197,7 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2; do
             $T "① main.py（research）" -- env SDA_MODE=research python main.py || exit 1
+            $T "① B04 整理（research）" -- python "$GITHUB_WORKSPACE/orch/ci/b04_store.py" apply . --changed --rel 1e-5 || echo "::warning::B04 の整理に失敗。今回は整理せずに保存します（データは正しいまま）"
             $T "① 保存（research）" -- $SP . "Update research data" -- . && rc=0 || rc=$?
             [ $rc = 0 ] && break
             [ $rc = 10 ] || exit 1
