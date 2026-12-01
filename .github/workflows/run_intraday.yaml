@@ -2,13 +2,20 @@ name: Run Intraday Decision (ベンザイテンシステム 場中判定)
 
 # 場中判定モード: スケジュールでは、日本時間 03:00（米国の平日）に1回だけ自動で起動する。
 # ①② を走らせてから ③ を --intraday で実行し、intraday_decision.txt だけをコミットする。
-# 日次の run_pipeline.yaml はそのまま使う。手動実行（workflow_dispatch）はいつでもできる。
+# 日次の run_pipeline.yml はそのまま使う。手動実行（workflow_dispatch）はいつでもできる。
 #
 # GitHub の cron は UTC。日本時間 = UTC + 9 時間。
 #   03:00 JST = UTC 18:00（曜日 1-5 は UTC の月〜金 = 米国の月〜金 = 日本時間の火〜土の早朝）
 # 米東部の時刻: 冬時間（11月初め〜3月）13:00 / 夏時間（3月〜11月初め）14:00。どちらも引け（16:00）の3時間前／2時間前。
-# 注意: GitHub の定時実行は混雑で数分〜数十分遅れることがある。引けに近いほど場中の ML の見積もりは正確になる。
+# 注意: GitHub の定時実行は混雑で遅れることがある（2026-11 の実測では 5〜10時間遅れ、場中に間に合わずスキップが続いた。第269回の報告を参照）。
 # 時刻のガード（下の手順0）は、場中でないときだけスキップする。
+#
+# ★2026-11（第269回）の変更（判定の中身は変えない）
+#   A01 ①②③を最新の状態だけ取る（--depth 1・main だけ・タグなし。以前は全履歴で、取得だけで約2〜3分）
+#   A02 保存は ci/git_safe_push.sh（-X theirs を使わず、他の更新と重なっても新しいデータを上書きしない）。queue: max で待ちを取り消さない
+#   A03 時刻のガードは米国の休場日・短縮取引日も見る（ci/market_calendar.py。感謝祭・クリスマスなどは場中ではない）
+#   A04・A06 パッケージの版の固定・pip のキャッシュ・区間ごとの所要時間
+#   B01・B03・B06 ②は①、③は②のフォルダから直接読む。①は日次（daily）で走らせ、②の入力の漏れがあれば all で取り直す。実行の記録 intraday_run_manifest.json
 
 on:
   schedule:
@@ -18,6 +25,7 @@ on:
 concurrency:
   group: stock-pipeline
   cancel-in-progress: false
+  queue: max
 
 jobs:
   run-intraday:
@@ -25,20 +33,27 @@ jobs:
     timeout-minutes: 40
     env:
       PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
     steps:
+      - name: 0a. このリポジトリ（④の ci/）を取得
+        uses: actions/checkout@v4
+        with:
+          path: orch
+          fetch-depth: 1
+
       - name: 0. 場中の時刻か確かめる
         id: guard
         run: |
           NY_HM=$(TZ=America/New_York date +%H:%M)
           NY_DOW=$(TZ=America/New_York date +%u)
-          M=$((10#${NY_HM%:*} * 60 + 10#${NY_HM#*:}))
-          echo "米東部の現在時刻: $NY_HM（曜日 $NY_DOW）"
+          SESSION=$(python3 orch/ci/market_calendar.py session || echo unknown)
+          echo "米東部の現在時刻: $NY_HM（曜日 $NY_DOW）・市場の状態: $SESSION"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "go=1" >> "$GITHUB_OUTPUT"
-          elif [ "$NY_DOW" -le 5 ] && [ "$M" -ge 570 ] && [ "$M" -lt 960 ]; then
+          elif [ "$SESSION" = "open" ]; then
             echo "go=1" >> "$GITHUB_OUTPUT"
           else
-            echo "米国の場中（米東部 9:30〜16:00 の平日）ではないためスキップします（夏時間の 05:00〜05:45 は引け後のため）"
+            echo "米国の場中ではないためスキップします（休場日・短縮取引日の引け後・平日の 9:30〜16:00 の外。状態: $SESSION）"
             echo "go=0" >> "$GITHUB_OUTPUT"
           fi
 
@@ -47,11 +62,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: orch/ci/requirements-pipeline.txt
 
       - name: Install dependencies
         if: steps.guard.outputs.go == '1'
         run: |
-          pip install yfinance pandas numpy scikit-learn==1.8.0
+          bash orch/ci/timed.sh "pip install" -- pip install -r orch/ci/requirements-pipeline.txt
+
+      - name: Clone ①②③
+        if: steps.guard.outputs.go == '1'
+        run: |
+          clone() { git clone -q --depth 1 --single-branch --no-tags "https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/$1.git" "$2"; }
+          bash orch/ci/timed.sh "clone ①②③（同時）" -- bash -c "$(declare -f clone); clone stock-data-ai repo1 & clone stock-rule-parameters repo2 & clone stock-rule-engine repo3 & wait"
+          for d in repo1 repo2 repo3; do [ -d "$d/.git" ] || { echo "$d を取得できませんでした"; exit 1; }; done
+          for d in repo1 repo2 repo3; do git -C $d config user.name "github-actions[bot]"; git -C $d config user.email "github-actions[bot]@users.noreply.github.com"; done
+          echo "BASE1=$(git -C repo1 rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "BASE2=$(git -C repo2 rev-parse HEAD)" >> "$GITHUB_ENV"
 
       # --- 1. stock-data-ai（場中の暫定バーを含めて取得） ---
       - name: 1. Run stock-data-ai (intraday)
@@ -59,82 +86,92 @@ jobs:
         run: |
           # データを取った時刻（米東部）を ③ の --time に渡す
           echo "FETCH_TIME=$(TZ=America/New_York date +%H:%M)" >> "$GITHUB_ENV"
-          git clone https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-data-ai.git repo1
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          echo "SDA=daily" >> "$GITHUB_ENV"
           cd repo1
-          python main.py
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
-          if ! git diff-index --quiet HEAD; then
-            git commit -m "Auto: Intraday market data (provisional)"
-            ok=0
-            for i in 1 2 3 4 5; do
-              # コミットしなかった変更（今回は保存の対象外）が残っていると pull --rebase が止まるため、先に捨てる
-              git checkout -- .
-              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
-              echo "push失敗（他の更新と重なった）。${i}回目。待って再試行します"
-              git rebase --abort 2>/dev/null || true
-              sleep $((i * 8))
-            done
-            [ "$ok" = 1 ] || exit 1
-          fi
+          for attempt in 1 2 3; do
+            touch "$RUNNER_TEMP/marker1"
+            $T "① main.py（daily）" -- env SDA_MODE=daily python main.py || exit 1
+            $T "① 保存" -- $SP . "Auto: Intraday market data (provisional)" -- . && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            echo "GitHub 側で同じファイルが先に更新されていました。最新を取り直して①をやり直します（${attempt}回目）"
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD && git clean -qfd
+          done
+          [ $rc = 0 ] || exit 1
+          echo "SHA1=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      # --- 2. stock-rule-parameters（③ はGitHub上のCSVを読むので push が必要） ---
+      # --- 2. stock-rule-parameters（①のフォルダから直接読む） ---
       - name: 2. Run stock-rule-parameters (intraday)
         if: steps.guard.outputs.go == '1'
         env:
-          GHA_PAT: ${{ secrets.GHA_PAT }}   # stock-data-ai を非公開にしても読めるよう、② に渡す
+          GHA_PAT: ${{ secrets.GHA_PAT }}
         run: |
-          git clone https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-rule-parameters.git repo2
-          cd repo2
-          python main.py
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add SMH_rule_parameters.csv QQQ_rule_parameters.csv
-          if ! git diff --staged --quiet; then
-            git commit -m "Auto: Intraday parameters (provisional)"
-            ok=0
-            for i in 1 2 3 4 5; do
-              # コミットしなかった変更（今回は保存の対象外）が残っていると pull --rebase が止まるため、先に捨てる
-              git checkout -- .
-              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
-              echo "push失敗（他の更新と重なった）。${i}回目。待って再試行します"
-              git rebase --abort 2>/dev/null || true
-              sleep $((i * 8))
-            done
-            [ "$ok" = 1 ] || exit 1
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          OUT2="SMH_rule_parameters.csv QQQ_rule_parameters.csv"
+          export DATA_LOCAL_DIR="$GITHUB_WORKSPACE/repo1" INPUTS_USED_FILE="$RUNNER_TEMP/inputs2.txt"
+          run2() {
+            git -C "$GITHUB_WORKSPACE/repo2" checkout -q -- $OUT2
+            rm -f "$INPUTS_USED_FILE"
+            (cd "$GITHUB_WORKSPACE/repo2" && DATA_LOCAL_SHA="$SHA1" $T "② main.py" -- python main.py)
+          }
+          run2 || exit 1
+          res=$(python orch/ci/check_inputs.py repo1 "$INPUTS_USED_FILE" "$RUNNER_TEMP/marker1" | tail -1 || echo "missing:check_inputs の実行に失敗")
+          if [ "$res" != ok ]; then
+            echo "::warning::日次（daily）の①で書かれていない②の入力があります: ${res#missing:}。①を all で取り直して②をやり直します"
+            cd repo1
+            touch "$RUNNER_TEMP/marker1"
+            $T "① main.py（all・漏れの取り直し）" -- env SDA_MODE=all python main.py || exit 1
+            $T "① 保存（all）" -- $SP . "Auto: Intraday market data (provisional)" -- . && rc=0 || rc=$?
+            [ $rc = 0 ] || { echo "①の保存（all）に失敗（$rc）"; exit 1; }
+            SHA1=$(git rev-parse HEAD); echo "SHA1=$SHA1" >> "$GITHUB_ENV"; echo "SDA=all" >> "$GITHUB_ENV"
+            cd ..
+            run2 || exit 1
           fi
+          cd repo2
+          for attempt in 1 2 3; do
+            $T "② 保存" -- $SP . "Auto: Intraday parameters (provisional)" -- $OUT2 && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD
+            run2 || exit 1
+          done
+          [ $rc = 0 ] || exit 1
+          echo "SHA2=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      # --- 3. stock-rule-engine を場中判定モードで実行 ---
+      # --- 3. stock-rule-engine を場中判定モードで実行（②のフォルダから直接読む） ---
       - name: 3. Run stock-rule-engine (--intraday)
         if: steps.guard.outputs.go == '1'
         env:
           PARAMETER_REPO_TOKEN: ${{ secrets.GHA_PAT }}
         run: |
-          git clone https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-rule-engine.git repo3
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          export PARAM_LOCAL_DIR="$GITHUB_WORKSPACE/repo2" PARAM_LOCAL_SHA="$SHA2"
           cd repo3
           echo "データ取得時刻（米東部）: $FETCH_TIME"
-          python main.py --intraday --time "$FETCH_TIME"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # 場中の結果だけをコミットする（判定CSVと日次の latest_rule_decision.txt は日次の実行に任せる）
-          git add intraday_decision.txt
-          if ! git diff --staged --quiet; then
-            git commit -m "Auto: Intraday decision (ET $FETCH_TIME)"
-            ok=0
-            for i in 1 2 3 4 5; do
-              # コミットしなかった変更（今回は保存の対象外）が残っていると pull --rebase が止まるため、先に捨てる
-              git checkout -- .
-              if git pull --rebase -X theirs origin main && git push; then ok=1; break; fi
-              echo "push失敗（他の更新と重なった）。${i}回目。待って再試行します"
-              git rebase --abort 2>/dev/null || true
-              sleep $((i * 8))
-            done
-            [ "$ok" = 1 ] || exit 1
-          fi
+          run3() {
+            git checkout -q -- SMH_rule_decisions.csv QQQ_rule_decisions.csv latest_rule_decision.txt intraday_decision.txt
+            $T "③ main.py（--intraday）" -- python main.py --intraday --time "$FETCH_TIME" || return 1
+            python "$GITHUB_WORKSPACE/orch/ci/manifest.py" intraday_run_manifest.json kind=intraday sda_mode="$SDA" result=ok fetch_time_et="$FETCH_TIME" \
+              orch_sha="$(git -C "$GITHUB_WORKSPACE/orch" rev-parse HEAD)" repo1_base="$BASE1" repo1_used="$SHA1" repo2_base="$BASE2" repo2_used="$SHA2" \
+              repo3_base="$(git rev-parse HEAD)" intraday=@intraday_decision.txt inputs2_list=@"$RUNNER_TEMP/inputs2.txt"
+          }
+          run3 || exit 1
+          # 場中の結果だけを保存する（判定CSVと日次の latest_rule_decision.txt は日次の実行に任せる）
+          for attempt in 1 2 3; do
+            $T "③ 保存" -- $SP . "Auto: Intraday decision (ET $FETCH_TIME)" -- intraday_decision.txt intraday_run_manifest.json && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD
+            run3 || exit 1
+          done
+          [ $rc = 0 ] || exit 1
 
       - name: 4. 結果を実行ログにも表示
         if: steps.guard.outputs.go == '1'
         run: |
           sed -n '1,40p' repo3/intraday_decision.txt
-          
+
+      - name: 所要時間の表
+        if: always() && steps.guard.outputs.go == '1'
+        run: bash orch/ci/summary.sh
