@@ -16,6 +16,8 @@ on:
       repo:
         description: '整理するリポジトリ'
         type: choice
+        required: true
+        default: stock-rule-parameters
         options: [stock-rule-parameters, stock-rule-engine, stock-data-ai]
       mode:
         description: 'dry-run（試し・本番を変えない）／ execute（本番を置き換える）／ restore（元に戻す）'
@@ -61,6 +63,11 @@ jobs:
           MODE: ${{ github.event.inputs.mode }}
           CONFIRM: ${{ github.event.inputs.confirm }}
         run: |
+          # 第270回の修正: リポジトリが空のまま届くことがあった（2026-12-01）。空なら止める
+          case "$REPO" in
+            stock-rule-parameters|stock-rule-engine|stock-data-ai) ;;
+            *) echo "::error::整理するリポジトリ（repo）が選ばれていません（届いた値: '$REPO'）。Run workflow の画面で repo を選び直してください"; exit 1;;
+          esac
           if [ "$MODE" != dry-run ] && [ "$CONFIRM" != "$REPO" ]; then
             echo "::error::$MODE のときは confirm にリポジトリの名前（$REPO）をもう一度入力してください"; exit 1
           fi
