@@ -6,66 +6,197 @@ on:
     - cron: '37 10 * * 1-5' # ★2026-11（第233回）: 日本時間 19:37（UTC 10:37、月〜金）。寄付き前の確定の判定（引けから12時間以上たち、ML の最新日が凍結される）
   workflow_dispatch: # 手動実行用ボタン
 
-# ★2026-11（第233回）: 場中判定と同じ組にして、同時に動かないようにする（後から動いた方が待つ。push の食い違いを防ぐ）
+# ★2026-11（第233回）: 場中判定と同じ組にして、同時に動かないようにする（後から動いた方が待つ）
+# ★2026-11（第269回 A02）: queue: max … 待っている実行を取り消さない（以前は、待ちが2つ目になると前の待ちが取り消された）。
+#   オプション分析は別の組のまま（保存するフォルダが重ならず、git_safe_push.sh が積み直すため、待たせない）
 concurrency:
   group: stock-pipeline
   cancel-in-progress: false
+  queue: max
 
+# ★2026-11（第269回）の変更の要点（判定の中身は変えない）
+#   A02 保存は ci/git_safe_push.sh: 保存するファイルを明示。他の更新と重なっても新しいデータを上書きしない（-X theirs を使わない）。
+#       ①の保存が拒否されて同じファイルが先に更新されていたら、最新を取り直して①をやり直す（以前は①の push に再試行が無く、オプション分析の保存と重なると失敗していた）
+#   A04 パッケージの版を固定（ci/requirements-pipeline.txt）、pip のキャッシュ
+#   A06 区間ごとの所要時間を実行の画面（Summary）に表で出す
+#   B01 ②は①のフォルダから、③は②のフォルダから直接読む（GitHub への保存の後に取り直さない）。読むのは、この実行で保存した直後のコミットと一致するファイルだけ
+#   B03 ①は日次（daily）で走らせる。②が読んだ①のファイルが、この実行の①で書かれたかを確かめ、漏れがあれば①を all で取り直して②をやり直す。
+#       研究用（research）のデータは、判定を保存した後に同じ実行の中で取る（更新の頻度は今と同じ）
+#   B06 実行の記録 run_manifest.json（どの①・②のコミットから作った判定か、入力・出力のハッシュ、版）を③の判定と同じコミットで保存
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      sda_mode: ${{ steps.p2.outputs.sda_mode || steps.p1.outputs.sda_mode }}   # ②で漏れて all で取り直したら all（研究用を二重に取らない）
     env:
-      PYTHONDONTWRITEBYTECODE: "1"  # a5_ml.py の __pycache__ を作らない（git add . で誤ってコミットされるのを防ぐ）
-      PYTHONUNBUFFERED: "1"         # 2026-11: ログの時刻が実際の進み具合と一致するように（どこで時間がかかっているかを見やすくする）
+      PYTHONDONTWRITEBYTECODE: "1"  # a5_ml.py の __pycache__ を作らない
+      PYTHONUNBUFFERED: "1"         # ログの時刻が実際の進み具合と一致するように
     steps:
+      - name: 0. このリポジトリ（④の ci/）を取得
+        uses: actions/checkout@v4
+        with:
+          path: orch
+          fetch-depth: 1
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: orch/ci/requirements-pipeline.txt
 
       - name: Install dependencies
         run: |
-          pip install yfinance pandas numpy scikit-learn==1.8.0
+          bash orch/ci/timed.sh "pip install" -- pip install -r orch/ci/requirements-pipeline.txt
 
-      # 2026-11: 3つのリポジトリとも、最新の状態だけを取る（--depth 1）。
-      #   以前は全履歴を取っていたため、毎日のコミットで履歴が大きくなるほど、取得（clone）に時間がかかっていた。
-      #   最新の状態だけでも、実行・コミット・push は従来どおり動く。
-
-      # --- 1. stock-data-ai の実行と自動コミット ---
-      - name: 1. Run stock-data-ai
+      # 3つのリポジトリを同時に、最新の状態だけ取る（--depth 1・main だけ・タグなし）
+      - name: Clone ①②③
         run: |
-          git clone --depth 1 https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-data-ai.git repo1
-          cd repo1
-          python main.py
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
-          git diff-index --quiet HEAD || (git commit -m "Auto: Update market data" && git push)
+          clone() { git clone -q --depth 1 --single-branch --no-tags "https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/$1.git" "$2"; }
+          bash orch/ci/timed.sh "clone ①②③（同時）" -- bash -c "$(declare -f clone); clone stock-data-ai repo1 & clone stock-rule-parameters repo2 & clone stock-rule-engine repo3 & wait"
+          for d in repo1 repo2 repo3; do [ -d "$d/.git" ] || { echo "$d を取得できませんでした"; exit 1; }; done
+          for d in repo1 repo2 repo3; do git -C $d config user.name "github-actions[bot]"; git -C $d config user.email "github-actions[bot]@users.noreply.github.com"; done
+          echo "BASE1=$(git -C repo1 rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "BASE2=$(git -C repo2 rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "BASE3=$(git -C repo3 rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      # --- 2. stock-rule-parameters の実行と自動コミット ---
+      # --- 1. stock-data-ai の実行と保存 ---
+      - name: 1. Run stock-data-ai
+        id: p1
+        run: |
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          MODE=daily
+          echo "sda_mode=$MODE" >> "$GITHUB_OUTPUT"; echo "SDA=$MODE" >> "$GITHUB_ENV"
+          cd repo1
+          for attempt in 1 2 3; do
+            touch "$RUNNER_TEMP/marker1"
+            $T "① main.py（$MODE）" -- env SDA_MODE=$MODE python main.py || exit 1
+            $T "① 保存" -- $SP . "Auto: Update market data" -- . && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            echo "GitHub 側で同じファイルが先に更新されていました。最新を取り直して①をやり直します（${attempt}回目）"
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD && git clean -qfd
+          done
+          [ $rc = 0 ] || exit 1
+          echo "SHA1=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      # --- 2. stock-rule-parameters（①のフォルダから直接読む）と保存 ---
       - name: 2. Run stock-rule-parameters
+        id: p2
         env:
-          # 2026-11: stock-data-ai のCSVを読むときにトークンを使う（取得が404になるのを防ぐ。公開でも非公開でも動く）
           DATA_REPO_TOKEN: ${{ secrets.GHA_PAT }}
           GHA_PAT: ${{ secrets.GHA_PAT }}
         run: |
-          git clone --depth 1 https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-rule-parameters.git repo2
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          OUT2="SMH_rule_parameters.csv QQQ_rule_parameters.csv"
+          export DATA_LOCAL_DIR="$GITHUB_WORKSPACE/repo1" INPUTS_USED_FILE="$RUNNER_TEMP/inputs2.txt"
+          run2() {   # 前回の出力（ML の凍結に使う）を、取得した時点のものに戻してから計算する
+            git -C "$GITHUB_WORKSPACE/repo2" checkout -q -- $OUT2
+            rm -f "$INPUTS_USED_FILE"
+            (cd "$GITHUB_WORKSPACE/repo2" && DATA_LOCAL_SHA="$SHA1" $T "② main.py" -- python main.py)
+          }
+          run2 || exit 1
+          # B03: ②が読んだ①のファイルが、この実行の①で書かれたか（日次の取得の漏れ）
+          if [ "$SDA" = daily ]; then
+            res=$(python orch/ci/check_inputs.py repo1 "$INPUTS_USED_FILE" "$RUNNER_TEMP/marker1" | tail -1 || echo "missing:check_inputs の実行に失敗")
+            if [ "$res" != ok ]; then
+              echo "::warning::日次（daily）の①で書かれていない②の入力があります: ${res#missing:}。①を all で取り直して②をやり直します（ci/check_inputs.py）"
+              cd repo1
+              touch "$RUNNER_TEMP/marker1"
+              $T "① main.py（all・漏れの取り直し）" -- env SDA_MODE=all python main.py || exit 1
+              $T "① 保存（all）" -- $SP . "Auto: Update market data" -- . && rc=0 || rc=$?
+              [ $rc = 0 ] || { echo "①の保存（all）に失敗（$rc）"; exit 1; }
+              SHA1=$(git rev-parse HEAD); echo "SHA1=$SHA1" >> "$GITHUB_ENV"; echo "SDA=all" >> "$GITHUB_ENV"; echo "sda_mode=all" >> "$GITHUB_OUTPUT"
+              cd ..
+              run2 || exit 1
+              res=$(python orch/ci/check_inputs.py repo1 "$INPUTS_USED_FILE" "$RUNNER_TEMP/marker1" | tail -1 || echo "missing:check_inputs の実行に失敗")
+              [ "$res" = ok ] || echo "::warning::all でも書かれなかった②の入力: ${res#missing:}（取得の失敗。従来と同じく前回のファイルで計算しました）"
+            fi
+          fi
           cd repo2
-          python main.py
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add SMH_rule_parameters.csv QQQ_rule_parameters.csv
-          git diff --staged --quiet || (git commit -m "Auto: Update parameters" && git push)
+          for attempt in 1 2 3; do
+            $T "② 保存" -- $SP . "Auto: Update parameters" -- $OUT2 && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            echo "GitHub 側で②のパラメータが先に更新されていました。最新を取り直して②をやり直します（${attempt}回目）"
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD
+            run2 || exit 1
+          done
+          [ $rc = 0 ] || exit 1
+          echo "SHA2=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      # --- 3. stock-rule-engine の実行と自動コミット ---
+      # --- 3. stock-rule-engine（②のフォルダから直接読む）と保存。判定と実行の記録を同じコミットで ---
       - name: 3. Run stock-rule-engine
         env:
           PARAMETER_REPO_TOKEN: ${{ secrets.GHA_PAT }}
         run: |
-          git clone --depth 1 https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-rule-engine.git repo3
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          OUT3="SMH_rule_decisions.csv QQQ_rule_decisions.csv latest_rule_decision.txt run_manifest.json"
+          export PARAM_LOCAL_DIR="$GITHUB_WORKSPACE/repo2" PARAM_LOCAL_SHA="$SHA2"
           cd repo3
-          python main.py
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add SMH_rule_decisions.csv QQQ_rule_decisions.csv latest_rule_decision.txt
-          git diff --staged --quiet || (git commit -m "Auto: Update rule decisions" && git push)
+          run3() {   # 前回の判定（③が読む）を、取得した時点のものに戻してから判定する
+            git checkout -q -- SMH_rule_decisions.csv QQQ_rule_decisions.csv latest_rule_decision.txt
+            $T "③ main.py" -- python main.py || return 1
+            python "$GITHUB_WORKSPACE/orch/ci/manifest.py" run_manifest.json kind=daily sda_mode="$SDA" result=ok \
+              orch_sha="$(git -C "$GITHUB_WORKSPACE/orch" rev-parse HEAD)" repo1_base="$BASE1" repo1_used="$SHA1" \
+              repo2_base="$BASE2" repo2_used="$SHA2" repo3_base="$(git rev-parse HEAD)" \
+              params_SMH=@"$GITHUB_WORKSPACE/repo2/SMH_rule_parameters.csv" params_QQQ=@"$GITHUB_WORKSPACE/repo2/QQQ_rule_parameters.csv" \
+              decisions_SMH=@SMH_rule_decisions.csv decisions_QQQ=@QQQ_rule_decisions.csv latest=@latest_rule_decision.txt \
+              inputs2_list=@"$RUNNER_TEMP/inputs2.txt"
+          }
+          run3 || exit 1
+          for attempt in 1 2 3; do
+            $T "③ 保存" -- $SP . "Auto: Update rule decisions" -- $OUT3 && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            echo "GitHub 側で③の判定が先に更新されていました。最新を取り直して③をやり直します（${attempt}回目）"
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD
+            run3 || exit 1
+          done
+          [ $rc = 0 ] || exit 1
+
+      - name: 所要時間の表
+        if: always()
+        run: bash orch/ci/summary.sh
+
+  # ★第269回 B03: 研究用のデータ（いつでも取り直せるもの）。判定を保存した後に取る（以前は判定の前に all で取っていた。更新の頻度は同じ）
+  research-data:
+    needs: run-pipeline
+    if: ${{ !cancelled() && needs.run-pipeline.outputs.sda_mode == 'daily' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: 0. このリポジトリ（④の ci/）を取得
+        uses: actions/checkout@v4
+        with:
+          path: orch
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: orch/ci/requirements-pipeline.txt
+      - name: Install dependencies
+        run: bash orch/ci/timed.sh "pip install" -- pip install -r orch/ci/requirements-pipeline.txt
+      - name: 研究用のデータ（SDA_MODE=research）
+        run: |
+          T="bash $GITHUB_WORKSPACE/orch/ci/timed.sh"; SP="bash $GITHUB_WORKSPACE/orch/ci/git_safe_push.sh"
+          $T "clone ①" -- git clone -q --depth 1 --single-branch --no-tags "https://x-access-token:${{ secrets.GHA_PAT }}@github.com/GniusMX/stock-data-ai.git" repo1 || exit 1
+          cd repo1
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2; do
+            $T "① main.py（research）" -- env SDA_MODE=research python main.py || exit 1
+            $T "① 保存（research）" -- $SP . "Update research data" -- . && rc=0 || rc=$?
+            [ $rc = 0 ] && break
+            [ $rc = 10 ] || exit 1
+            git fetch -q origin main && git reset -q --hard FETCH_HEAD && git clean -qfd
+          done
+          [ $rc = 0 ] || exit 1
+      - name: 所要時間の表
+        if: always()
+        run: bash orch/ci/summary.sh
