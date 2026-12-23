@@ -1,0 +1,71 @@
+name: 運用の点検（毎月1日と15日）
+
+# なぜ要るか: ④ は公開リポジトリ。60日のあいだコミットが無いと、GitHub が定時実行（毎日の判定）を自動で止める。
+#   2026-12-02 から ④ にはコミットが無いので、そのままだと 2027-01-31 ごろに毎日の判定が止まる。
+# すること（日本時間 12:23 ごろ。「Run workflow」で手でも動かせる）:
+#   1. 「稼働の記録.txt」に日時を1行足してコミットする（60日の数え直し）
+#   2. 定時実行が自動で止められていないかを見て、止まっていれば戻す（手で止めたものは触らない）
+#   3. トークン GHA_PAT の期限と、① の大きさを確かめる。困りごとがあれば、この点検を「失敗」にする（GitHub からメールが届く）
+# ①②③ と毎日の判定には触らない。このリポジトリは公開なので、期限の日付や中身は表示しない。
+
+on:
+  schedule:
+    - cron: '23 3 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 1. 稼働の記録（60日で止まるのを防ぐ）
+        run: |
+          F="稼働の記録.txt"; D=$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')
+          touch "$F"; { echo "$D 点検"; head -n 47 "$F"; } > .t && mv .t "$F"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$F"; git commit -qm "稼働の記録 $D"
+          for i in 1 2 3; do git push -q && { echo "記録しました"; exit 0; }; git pull -q --rebase; sleep 5; done
+          echo "::error::稼働の記録を保存できませんでした。④ に60日コミットが無いと、毎日の判定が止まります"; exit 1
+
+      - name: 2. 定時実行が止まっていないか
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in .github/workflows/*.y*ml; do
+            w=$(basename "$f"); u="repos/$GITHUB_REPOSITORY/actions/workflows/$w"
+            S=$(gh api "$u" --jq .state) || { echo "$w: 状態を読めませんでした"; continue; }
+            case "$S" in
+              active|disabled_inactivity) gh api -X PUT "$u/enable" > /dev/null && echo "$w: 有効（前の状態 $S）" || echo "$w: 有効にできませんでした（前の状態 $S）" ;;
+              *) echo "$w: $S（手で止めたものなので触りません）" ;;
+            esac
+            [ "$S" = disabled_inactivity ] && echo "::warning::$w が自動で止められていたので、戻しました"
+          done
+          exit 0
+
+      - name: 3. トークンの期限と ① の大きさ
+        if: always()
+        env:
+          T: ${{ secrets.GHA_PAT }}
+        run: |
+          H=$(mktemp); J=$(mktemp); NG=0
+          C=$(curl -sS -D "$H" -o "$J" -w '%{http_code}' -H "Authorization: Bearer $T" https://api.github.com/repos/GniusMX/stock-data-ai) || true
+          if [ "$C" != 200 ]; then
+            echo "::error::GHA_PAT で ① を読めません（$C）。期限切れなら、GitHub の Settings でトークンを作り直し、④ の Secrets の GHA_PAT を入れ替えてください"; exit 1
+          fi
+          E=$(tr -d '\r' < "$H" | sed -n 's/^github-authentication-token-expiration: *//Ip')
+          if [ -n "$E" ] && [ $(( ( $(date -d "$E" +%s) - $(date +%s) ) / 86400 )) -lt 21 ]; then
+            echo "::error::GHA_PAT の期限まで 21日を切りました。トークンを作り直して、④ の Secrets の GHA_PAT を入れ替えてください"; NG=1
+          fi
+          if [ "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("size", 0))' "$J")" -gt 3500000 ]; then
+            echo "::error::① が 3.5GB を超えました。④ の「History Slim」で履歴を整理してください"; NG=1
+          fi
+          [ $NG = 0 ] && echo "トークンの期限・① の大きさは、よし"
+          exit $NG
