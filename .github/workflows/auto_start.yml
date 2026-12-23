@@ -1,0 +1,103 @@
+name: 判定の自動起動（朝と寄付き前）
+
+# なぜ要るか: GitHub の定時実行は、2026年9月の終わりから大きく遅れている（この④では 11-16〜12-23 の実績で中央値 8時間・最長 20時間）。
+#   「日本時間 6:37」の予定が昼すぎに動くので、手で動かさない日は、朝の判定が時間外の取引（日本時間 10:00 まで。夏は 9:00 まで）に間に合わない。
+# すること: 遅れを見込んで1日に何本も予約しておき、引けの後に最初に届いた1本が、run_pipeline.yml を動かす。
+#   1. 朝の判定: 米国の引けの31分後から。まだ判定が無いときだけ動かす（引けの54分前より後に届いたら、その時刻まで待つ）
+#   2. 確定の判定: 引けから12時間以上たった後に1回（ML の最新日が固まった後）
+#   3. 取引時間中と、もう済んでいるときは、何もしない。失敗していたら、次に届いた1本がやり直す
+# 手で動かす「Run Full Stock Pipeline」は、今までどおり使える。run_pipeline.yml と ①②③ には触らない。
+# 止め方: Actions の画面で、この「判定の自動起動」を開き、右上の「…」→「Disable workflow」。
+#   （GitHub の cron は UTC。日本時間 = UTC + 9 時間）
+
+on:
+  schedule:
+    - cron: '7 9 * * 1-5'
+    - cron: '7 11 * * 1-5'
+    - cron: '7 13 * * 1-5'
+    - cron: '7 15 * * 1-5'
+    - cron: '7 17 * * 1-5'
+    - cron: '37 18 * * 1-5'
+    - cron: '7 20 * * 1-5'
+    - cron: '33 21 * * 1-5'
+  workflow_dispatch:   # 手で動かすと、いま動かすべきかを確かめて、要るときだけ動かす
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: auto-start
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 動かすかを決めて、要るときだけ動かす
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/auto.py" <<'PY'
+          import datetime as dt, json, os, subprocess, sys, time
+          from zoneinfo import ZoneInfo
+          sys.path.insert(0, "ci")
+          import market_calendar as C
+          ET, JST, R = ZoneInfo("America/New_York"), ZoneInfo("Asia/Tokyo"), os.environ["GITHUB_REPOSITORY"]
+          W = f"repos/{R}/actions/workflows/run_pipeline.yml"
+          SETTLE, WAIT, FINAL, OPEN = 31, 85, 12, 20   # 引けの何分後から（①は引けの30分後から、その日の値がそろうまで待つ）／引け待ちの上限（分）／確定の判定は引けの何時間後から／寄付きの何分前まで
+          clock = lambda: dt.datetime.fromisoformat(os.environ["AUTO_NOW"]).astimezone(ET) if os.environ.get("AUTO_NOW") else dt.datetime.now(ET)
+          jt = lambda t: t.astimezone(JST).strftime("%m-%d %H:%M")
+          def end(msg):
+              print(msg)
+              if os.environ.get("GITHUB_STEP_SUMMARY"):
+                  open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(msg + "\n")
+              sys.exit(0)
+          def at(d, m):   # 米東部の日付と、0時からの分 → 時刻
+              return dt.datetime.combine(d, dt.time(m // 60, m % 60), tzinfo=ET)
+          def gh(*a):
+              r = subprocess.run(["gh", "api", *a], capture_output=True, text=True, timeout=60)
+              if r.returncode:
+                  raise RuntimeError(r.stderr.strip()[:200])
+              return json.loads(r.stdout) if r.stdout.strip() else {}
+
+          now = clock()
+          cm = C.close_minutes(now.date())
+          if cm is not None:   # 今日は取引日
+              op, ready = at(now.date(), 570), at(now.date(), cm) + dt.timedelta(minutes=SETTLE)
+              if op - dt.timedelta(minutes=OPEN) <= now < ready:
+                  left = (ready - now).total_seconds()
+                  if left > WAIT * 60:
+                      end(f"米国の取引時間の前後なので、何もしません（日本時間 {jt(now)}）")
+                  print(f"引けの {SETTLE}分後（日本時間 {jt(ready)}）まで待ちます（あと {left / 60:.0f}分）", flush=True)
+                  if os.environ.get("AUTO_NOW"):
+                      os.environ["AUTO_NOW"] = ready.isoformat()
+                  else:
+                      time.sleep(left)
+                  now = clock()
+          T = C.last_closed_session(now.replace(tzinfo=None), SETTLE - 1)
+          close = at(T, C.close_minutes(T))
+          runs = []
+          try:
+              runs = gh(f"{W}/runs?per_page=60&created=%3E%3D{T.isoformat()}")["workflow_runs"]
+          except Exception as e:
+              print(f"実行の記録を読めませんでした（{e}）。念のため動かします")
+          st = lambda r: dt.datetime.fromisoformat((r.get("run_started_at") or r["created_at"]).replace("Z", "+00:00"))
+          runs = [r for r in runs if st(r) >= close + dt.timedelta(minutes=25)]   # 引けの直後に動いたものは、値がそろっていないことがあるので数えない
+          if any(r["status"] != "completed" for r in runs):
+              end(f"いま判定が動いているので、何もしません（日本時間 {jt(now)}）")
+          ok = sorted(st(r) for r in runs if r["conclusion"] == "success")
+          fin = close + dt.timedelta(hours=FINAL)
+          if not ok:
+              why = f"米国 {T:%m-%d} の引けの後の判定が、まだありません"
+          elif now >= fin and ok[-1] < fin:
+              why = f"米国 {T:%m-%d} の確定の判定（引けから {FINAL}時間以上たった後の1回目）が、まだありません"
+          else:
+              end(f"米国 {T:%m-%d} の判定は、日本時間 {jt(ok[-1])} に済んでいます。何もしません")
+          gh("-X", "POST", f"{W}/dispatches", "-f", "ref=main")
+          end(f"{why} → 判定を動かしました（日本時間 {jt(now)}）")
+          PY
+          python3 "$RUNNER_TEMP/auto.py"
